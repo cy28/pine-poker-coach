@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>松影牌局 · AI 德州扑克教练</title>
+<!--
+人物和场景由 OpenAI 图像工具生成，英文语音由 OpenAI Sound 合成。
+Artwork by OpenAI image generation. English voices by OpenAI Sound.
+
+松影牌局 · 非商业使用许可 1.0
+Pine Poker Coach Noncommercial License 1.0
+
+Copyright (c) 2026 cy28
+
+适用范围
+在许可人有权授权的范围内，本许可适用于附带本许可的项目版本，包括源代码、
+文档、网页、离线版、图像、截图、音效和预生成的英文语音及其内嵌副本。
+
+允许的使用
+你可以免费进行非商业试玩、学习、教学、研究和测试，也可以为非商业目的复制、
+修改、创建分支、部署和免费分享本项目或其修改版。分发或公开部署时，请保留
+版权声明、本许可全文和素材来源说明，并标明你所做的修改。图片、截图和预生成
+语音只可随本项目及其非商业修改版使用和分享，不授权单独分发或用于其他项目。
+
+商业用途
+未事先取得相关权利人的书面许可，不得将本项目、其中任何受保护的部分或其修改版
+用于获取商业利益或金钱报酬。包括销售、付费下载、付费课程、订阅、广告变现、
+商业产品集成和经营收费服务。即使免费提供游戏，借此获利的用途仍属于商业用途。
+
+保留权利与历史版本
+未明确授予的权利予以保留。本许可不影响法定例外或另行取得的权利。
+先前已按 MIT 许可发布的代码和文档（如提交 9d008a3 中的版本）仍可依原许可使用。
+旧版图片、截图和预生成语音从未包含在该 MIT 授权中，仍按原素材条款处理。
+
+在法律允许的范围内，本项目按现状提供，不提供任何保证，许可人不对使用本项目
+产生的损失承担责任。中英文如有歧义，以中文为准。
+
+Scope
+To the extent the licensor holds the necessary rights, this license covers
+versions of the project distributed with it, including source code,
+documentation, web and offline builds, images, screenshots, sound effects,
+prerecorded English speech and embedded copies.
+
+Permissions
+You may play, study, teach with, research and test this project at no charge
+for noncommercial purposes. You may copy, modify, fork, host and share it or
+modified versions free of charge for noncommercial purposes. When distributing
+or publicly hosting it, retain the copyright notice, this entire license and
+asset credits, and identify any changes you made. Images, screenshots and
+prerecorded voices may only be used and shared with this project and its
+noncommercial variants. Separate distribution and reuse in other projects
+are not licensed.
+
+Commercial use
+Without prior written permission from the relevant rights holders, you may
+not use the project, any protected part of it or any modified version for
+commercial advantage or monetary compensation. Examples include sales, paid
+downloads, paid courses, subscriptions, ad monetization, integration into
+commercial products and paid services. Monetizing a game offered to players
+for free is still commercial use.
+
+Reserved rights and earlier releases
+All rights not expressly granted are reserved. Statutory exceptions and rights
+obtained separately are unaffected. Code and documentation previously released
+under MIT, including those in commit 9d008a3, remain available under their
+original license. The earlier MIT grant never covered images, screenshots or
+prerecorded voices. Their original asset terms continue to apply.
+
+To the extent permitted by law, this project is provided as is, without
+warranty of any kind, and the licensor is not liable for losses arising from
+its use. The Chinese text controls in case of ambiguity.
+-->
+<meta name="description" content="Pine Poker Coach · 离线六人桌德州扑克教学。与五位电脑对手练习，比较估算胜率与跟注回本线，复盘每次决定。全程使用虚拟筹码。">
+<link rel="stylesheet" href="table.css">
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="m3 9 4 0 5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="m3 9 4 0 5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="m10 2-.8 2.7-2 .9-2.4-1.1-2.1 3.6 2 1.8v4.2l-2 1.8 2.1 3.6 2.4-1.1 2 .9L10 22h4l.8-2.7 2-.9 2.4 1.1 2.1-3.6-2-1.8V9.9l2-1.8-2.1-3.6-2.4 1.1-2-.9L14 2z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+<symbol id="cap" viewBox="0 0 24 24"><path d="m1.5 9 10.5-5 10.5 5L12 14zM5.5 11v5q6.5 5 13 0v-5M22 9v7"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5c0 5-3 8-6 8s-6-3-6-8zM6 5H2v1q0 6 5 6m11-7h4v1q0 6-5 6M12 16v5m-5 0h10"/></symbol>
+</defs></svg>
+<div id="layout">
+<main id="stage" class="waiting">
+  <div class="scene">
+    <div id="dealer" role="img" aria-label="荷官"></div>
+  </div>
+  <div class="head-left" id="tableInfo"></div>
+  <header class="head-right">
+    <button data-do="history" title="本手记录与学习回放" aria-label="本手记录与学习回放"><svg><use href="#history"/></svg></button>
+    <button data-do="sound" id="sound" aria-label="音效"></button>
+    <button data-do="settings" title="设置" aria-label="设置"><svg><use href="#gear"/></svg></button>
+    <button data-do="fullscreen" id="fullscreen" title="进入全屏" aria-label="进入全屏"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+  </header>
+  <div id="seats"></div>
+  <svg id="turnArrow" viewBox="0 0 48 52" aria-hidden="true" hidden>
+    <defs>
+      <linearGradient id="pointerGold" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="#fff5be"/><stop offset=".45" stop-color="#ffd76f"/><stop offset="1" stop-color="#ffa726"/>
+      </linearGradient>
+      <path id="pointerShape" d="M16 4H32V22H44L24 48 4 22H16Z"/>
+    </defs>
+    <use href="#pointerShape" stroke="#492907" stroke-width="6" stroke-linejoin="round"/>
+    <use href="#pointerShape" fill="url(#pointerGold)" stroke="#fff3bc" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+  <section id="welcome" aria-label="开始游戏">
+    <div class="crest" aria-hidden="true">♠</div>
+    <h1>松影牌局</h1>
+    <div class="stakes">AI 德州扑克教练<i></i>六人桌<i></i>虚拟筹码<i></i>仅限非商业使用</div>
+    <button class="gold" data-do="rules"><svg aria-hidden="true"><use href="#cup"/></svg>标准比赛<span>20 手</span><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+    <nav aria-label="其他玩法">
+      <button class="lesson" data-do="teaching"><svg aria-hidden="true"><use href="#book"/></svg>新手教程</button>
+      <button class="lesson" data-do="start" title="筹码用完后免费补充，手数不限">自由练习</button>
+      <button class="lesson" data-do="matches"><svg aria-hidden="true"><use href="#history"/></svg>比赛记录</button>
+    </nav>
+  </section>
+  <section id="brief" hidden aria-label="新手教程">
+    <div id="briefText" aria-live="polite"></div>
+  </section>
+  <div id="delivery" aria-hidden="true" hidden></div>
+  <div id="opening" hidden>
+    <div id="pack" aria-hidden="true"></div>
+    <div id="dealStatus" role="status"></div>
+  </div>
+  <section id="guide" aria-label="新手教程" aria-live="polite" hidden></section>
+  <div id="centerPot">
+    <div id="potValue"></div>
+    <div class="pot-info">
+      <span id="roundCue" role="status"></span>
+      <span id="potTotal"></span>
+      <span id="potChange" role="status"></span>
+    </div>
+  </div>
+  <div id="chipFlight" aria-hidden="true"></div>
+  <section id="poolDuel" aria-label="当前池的最佳五张" hidden></section>
+  <div id="poolCaption" role="status" aria-atomic="true"></div>
+  <div id="poolControls">
+    <button data-do="pausePots" aria-pressed="false">暂停</button>
+    <button data-do="skipPots" class="green">直接看结算 ›</button>
+  </div>
+  <div id="board" aria-label="公共牌"></div>
+  <div id="tableTalk" role="status" aria-atomic="true"></div>
+  <div class="wrist" aria-hidden="true"></div>
+  <div id="heroCards" aria-label="我的手牌"></div>
+  <div class="fingers" aria-hidden="true"></div>
+  <div id="heroInfo"></div>
+  <div class="floating-actions">
+    <button id="openCoach" data-do="coach"><svg><use href="#cap"/></svg>AI 教练</button>
+    <button data-do="book" aria-label="查看牌型表" title="查看牌型表"><svg><use href="#book"/></svg></button>
+  </div>
+  <div id="feedback" role="status" aria-atomic="true"></div>
+  <div id="actionNote" aria-live="polite" aria-atomic="true" hidden></div>
+  <div id="buttons"></div>
+  <div id="raise" hidden></div>
+  <div id="toast" role="status" hidden></div>
+</main>
+<aside id="dock" hidden aria-label="AI 教练"></aside>
+<div id="shade" hidden></div>
+<aside id="panel" hidden role="dialog" aria-modal="true"></aside>
+</div>
+<div class="rotate">横过来体验宽屏牌桌</div>
+<script src="holdem.js"></script>
+<script src="strategy.js"></script>
+<script src="match.js"></script>
+<script src="policy.js"></script>
+<script src="example.js"></script>
+<script src="opponents.js"></script>
+<script src="feedback.js"></script>
+<script src="coach.js"></script>
+<script src="lines.js"></script>
+<script src="amounts.js"></script>
+<script src="spoken.js"></script>
+<script src="phonemes.js"></script>
+<script src="visemes.js"></script>
+<script src="speech.js"></script>
+<script src="effects.js"></script>
+<script src="dealer.js"></script>
+<script src="dealing.js"></script>
+<script src="armart.js"></script>
+<script src="gestures.js"></script>
+<script src="expression.js"></script>
+<script src="mouth.js"></script>
+<script src="skull.js"></script>
+<script src="head.js"></script>
+<script src="thought.js"></script>
+<!-- 设置内的独立卡通展厅，牌桌沿用整桌原画。 -->
+<script src="portrait.js"></script>
+<script src="tailor.js"></script>
+<script src="materials.js"></script>
+<script src="contact.js"></script>
+<script src="figure.js"></script>
+<script src="spotlight.js"></script>
+<script src="gallery.js"></script>
+<script src="faces.js"></script>
+<script src="reactions.js"></script>
+<script src="replay.js"></script>
+<script src="lesson.js"></script>
+<script src="theory.js"></script>
+<script src="field.js"></script>
+<script src="allin.js"></script>
+<script src="showdown.js"></script>
+<script src="payout.js"></script>
+<script src="potview.js"></script>
+<script src="pickflight.js"></script>
+<script src="potflight.js"></script>
+<script src="camera.js"></script>
+<script src="table.js"></script>
+</body>
+</html>

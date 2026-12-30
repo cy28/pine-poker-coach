@@ -1,0 +1,1182 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff0d2;--gold:#ffd58c;--fine:#a47940;--plate:linear-gradient(#181914,#080b09)}
+body{margin:0;background:#080705;color:var(--cream);font:500 16px/1.45 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;min-height:100dvh;display:grid;place-content:center;overflow:hidden}
+button,input,select{font:inherit}button,select{color:inherit;cursor:pointer;border:1px solid #a77c43;background:var(--plate);border-radius:.64em;display:inline-flex;justify-content:center;align-items:center;gap:.43em;font-weight:600;padding:.56em .92em;line-height:1.3;box-shadow:inset 0 1px #ffe6bc40,0 3px 7px #0005;transition:filter .14s,transform .14s}
+button:hover:enabled,select:hover{filter:brightness(1.24);border-color:#ffe7b2}
+.motion button:active:enabled{transform:translateY(2px)}
+#layout:not(.motion) :is(button,select){transition:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.49;cursor:default}
+button svg,h2 svg{width:1.28em;height:1.28em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+.icons{position:absolute;width:0;height:0}
+/* 头部、手势、荷官和场景共用 1672 × 941 的相机，展开教练也保持方形像素。 */
+#layout{width:min(100vw,calc(100dvh * 1672 / 941));height:min(100dvh,calc(100vw * 941 / 1672));position:relative;container-type:size;display:flex;align-items:center}
+#stage{width:100%;height:100%;position:relative;container-type:size;isolation:isolate;overflow:hidden;user-select:none;background:#0c0705;box-shadow:0 0 4rem #000}
+/* 整桌共用一张画面。左三席为 James、Sophia、荷官，右三席为 Ethan、Daniel、Isabella。 */
+.scene,.wrist,.fingers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wrist,.fingers{background:url("../素材/牌桌.png") center/100% 100% no-repeat;left:2.8%}
+.scene{container-type:size;background:#130e0a url("左右三人整桌.png") center/100% 100% no-repeat}
+/* 各姿势共用同一机位，只显示当前座位的局部。 */
+.person i{position:absolute;opacity:0;background-size:100cqw 100cqh;background-repeat:no-repeat;
+  mask-image:linear-gradient(90deg,transparent,black 5% 95%,transparent),linear-gradient(transparent,black 7% 94%,transparent);mask-composite:intersect}
+.person .glance{background-image:url("低头看牌.png")}
+.person .reach{background-image:url("伸手行动.png")}
+.person .smile{background-image:url("微笑回应.png")}
+.person .blink{background-image:url("自然眨眼.png");mask-image:radial-gradient(ellipse closest-side,black 58%,transparent)}
+.person .lift{background-image:url("抬手过渡.png")}
+.person .ponder{background-image:url("凝神思考.png")}
+.person .watch{background-image:url("抬眼观察.png")}
+.person .wristUp{background-image:url("抬腕.jpg")}
+.person .nearFace{background-image:url("近颊.jpg")}
+.person .loose{background-image:url("松指.jpg")}
+.person .extend{background-image:url("离沿.jpg")}
+.person .dip{background-image:url("垂眸.jpg")}
+.person .openLip{background-image:url("开口.jpg")}
+.person .startHand{background-image:url("起手.jpg")}
+.person .roundLip{background-image:url("含唇.jpg")}
+.gesture,.handzone{position:absolute;pointer-events:none}
+.gesture{z-index:1}
+.faceMotion,.thoughtMotion,.dealerHead{position:absolute;pointer-events:none}
+.faceMotion1,.faceMotion5{z-index:1}
+.thoughtMotion{z-index:2}
+.handzone{inset:0;z-index:4}
+.coaching .handzone{height:86%}
+.person :is(.openLip,.roundLip){mask-image:radial-gradient(ellipse closest-side,black 56%,transparent)}
+.person1 :is(.wristUp,.lift,.nearFace,.ponder){clip-path:polygon(0 0,70% 0,68% 29%,100% 55%,100% 100%,0 100%)}
+.person2 :is(.wristUp,.lift,.nearFace,.ponder){clip-path:polygon(18% 0,100% 0,100% 100%,5% 100%,13% 76%,20% 70%,13% 48%,19% 30%)}
+.person4 :is(.wristUp,.lift,.nearFace,.ponder){clip-path:polygon(0 0,100% 0,88% 47%,85% 73%,95% 100%,0 100%)}
+.person5 :is(.wristUp,.lift,.nearFace,.ponder){clip-path:polygon(51% 0,100% 0,100% 100%,0 100%,0 47%,46% 34%)}
+.person1 :is(.dip,.glance){clip-path:polygon(0 0,100% 0,100% 36%,88% 49%,90% 80%,76% 100%,0 100%)}
+.person2 :is(.dip,.glance){clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 48%,11% 34%,11% 24%,0 19%)}
+.person4 :is(.dip,.glance),.person4 :is(.startHand,.extend,.loose,.reach){clip-path:polygon(0 0,100% 0,93% 45%,100% 74%,100% 100%,0 100%)}
+.person5 :is(.dip,.glance){clip-path:polygon(0 0,100% 0,100% 100%,10% 100%,6% 66%,11% 50%,0 35%)}
+.lively .blink{animation:blink var(--period,5.3s) linear var(--offset,-1s) infinite}
+.lively .blink.eyelids{opacity:1!important;background-image:none}
+.eyelids canvas{display:block;width:100%;height:100%}
+.person1{--period:5.9s;--offset:-4.8s}.person2{--period:4.6s;--offset:-.8s}
+.person3{--period:6.6s;--offset:-3.9s}.person4{--period:5.1s;--offset:-.35s}.person5{--period:4.9s;--offset:-3.1s}
+.person[data-pose]:not([data-pose="reach"]) .blink{visibility:hidden}
+@keyframes blink{0%,96%,100%{opacity:0}97%,98.5%{opacity:1}}
+#stage{--mid:50%;--near:9.65cqw;--near-y:63.4cqh;--far:22cqw;--far-y:46.8cqh;--inner-y:40.8cqh;--outer-cards:24.4cqw}
+.s1,#turnArrow[data-actor="1"]{--x:var(--near);--y:var(--near-y)}
+.s2,#turnArrow[data-actor="2"]{--x:var(--far);--y:var(--far-y)}
+.s3,#turnArrow[data-actor="3"]{--x:61.1cqw;--y:var(--inner-y)}
+.s4,#turnArrow[data-actor="4"]{--x:calc(100cqw - var(--far));--y:var(--far-y)}
+.s5,#turnArrow[data-actor="5"]{--x:calc(100cqw - var(--near));--y:var(--near-y)}
+.head-left,.head-right{position:absolute;display:flex;align-items:center;z-index:8;top:.95%;background:linear-gradient(#1c1712,#0e0b08);border:1px solid #c29755;border-radius:.8cqw;min-height:6.55%;box-shadow:0 4px 12px #0007;gap:1cqw;padding:.24cqh 1cqw;font-size:1.15cqw}
+.head-left{left:.65%;min-width:19.5%}.head-right{right:.55%;min-width:18.05%;padding:0 .4cqw;gap:0;justify-content:space-evenly}
+.head-right:before{content:"虚拟筹码";font-size:1cqw;color:#ebd2a7;padding:0 .6cqw;border-right:1px solid #8c693f88}
+.head-left strong{font-size:1.38cqw;color:var(--gold)}.head-left b{border-left:1px solid #8c693f99;padding-left:1cqw}
+.head-left span{color:#dfbd80;font-size:1.03cqw}
+.head-left button,.head-right button{border:none;box-shadow:none;background:transparent;padding:.4em;color:#ffe2a7}
+.head-left button{color:#ffda93;border:1px solid #886532;font-size:1.01cqw;padding:.26em .57em}
+/* 座位、筹码和手牌均正放，只有空中发牌时旋转。 */
+.seat{position:absolute;z-index:3;left:var(--x);top:var(--y);width:12.4%;height:5%;transform:translate(-50%,-50%);font-size:1.18cqw;text-align:center}
+.seat .plate{width:100%;padding:0 .45em;z-index:1}
+.plate,.potlabel,.wallet,.chiplabel{display:inline-flex;align-items:center;justify-content:center;gap:.63em;border:1px solid #d4a15b;color:#ffedcd;border-radius:.58em;background:linear-gradient(170deg,#241f16,#090e0b 73%);box-shadow:inset 0 1px #ffe9c456,0 3px 7px #000b;text-shadow:0 1px #000;white-space:nowrap;line-height:1.12;font-weight:650;letter-spacing:.01em}
+.plate{position:relative;padding:0 .75em;min-width:82%;height:100%}
+.plate strong,.wallet strong{color:var(--gold)}
+.focus .plate,.won .plate,.wallet.focus{background:linear-gradient(140deg,#194b3c,#092b23);border-color:#fff3c5;box-shadow:0 0 0 .12cqw #d7ac55,0 0 1.5cqw #ffb93d9c}
+.folded .plate{filter:saturate(.35) brightness(.75)}
+.folded .plate:has(.round-bet){filter:saturate(.6) brightness(.9)}
+.player-label{display:grid;justify-items:center;column-gap:inherit;row-gap:.1cqh;line-height:1.08}
+.player-line{display:flex;align-items:baseline;gap:inherit}
+.round-bet{font-size:min(1cqw,1.8cqh);line-height:1.13;font-weight:550;color:#c4d8d2;letter-spacing:0}
+.round-bet b{color:#97f0d0;font-size:1.08em;line-height:1;font-weight:760}
+.reading :is(.seat.focus,.wallet.focus) .round-bet b{color:#e1fff1}
+.en{font:650 .9em/1.1 system-ui,sans-serif;letter-spacing:0}
+.token{color:#39230e;background:linear-gradient(#fff6d8,#e1b873);border:1px solid #ffe7b9;border-radius:.56em;display:grid;place-content:center;
+  font-size:1cqw;position:absolute;left:-3.95cqw;width:5.9cqw;height:5cqh;top:50%;transform:translateY(-50%);text-align:center;
+  text-shadow:none;box-shadow:0 2px 4px #0008;line-height:1.16}
+.token.blind{background:linear-gradient(#20554b,#103a32);color:#f7e1ae;border-color:#c4a46e}
+.token.blind .en{color:#e0fff4}
+.seat .plate:has(.token){padding:0 1.2cqw 0 2.32cqw;gap:.37em;font-size:1.1cqw}
+.wallet .token{left:-4.7cqw}
+.move{position:absolute;left:50%;bottom:calc(100% + .48em);transform:translateX(-50%);border-radius:1em;white-space:nowrap;font-size:1.05cqw;font-weight:600;line-height:1.55;padding:0 .73em;background:#0c120fdd;color:#ffe1a9;border:1px solid #c59d6099}
+.focus .move,.won .move{color:#133123;background:#ffda92}
+.move.out{color:#c2bcae;border-color:#887965;background:#1e1e19ee}
+/* 近座和外侧远座的牌、筹码分别对齐。用牌桌宽度扣除座位偏移，摊牌时保持牌心不动。 */
+.seat{--pocket:63.6cqw;--stack:5.25cqw;--row:6.55cqh}
+.s1,.s2{--pocket:var(--outer-cards);--stack:-5.25cqw}
+.s4,.s5{--pocket:calc(100cqw - var(--outer-cards))}
+.s1,.s5{width:13.55%;--row:1.4cqh}
+.s1{--side:1}
+.s5{--side:-1}
+:is(.s4,.s5) .token{left:auto;right:-3.95cqw}
+.s1 .token{left:-2.4cqw}
+.s5 .token{right:-2.4cqw}
+.s1 .plate:has(.token){padding-inline:3.75cqw 1.65cqw}
+.s4 .plate:has(.token){padding-inline:1.6cqw 2.32cqw}
+.s5 .plate:has(.token){padding-inline:1.65cqw 3.75cqw}
+.order-badge{position:absolute;top:50%;right:-.54em;transform:translateY(-50%);display:grid;place-items:center;
+  width:1.78em;height:1.78em;border-radius:50%;border:.09em solid #b8ded3;background:linear-gradient(#185b50,#0c312d);
+  color:#e5fff8;text-shadow:none;box-shadow:0 .11em .35em #0009;font:bold 1.2cqw/1 system-ui;letter-spacing:0}
+:is(.s4,.s5) .order-badge{right:auto;left:-.54em}
+.order-badge.now{background:#ffda88;color:#241600;border-color:#fff6d6;box-shadow:0 0 .5em #ffcc6e8f}
+.order-badge.next{background:#99ebce;color:#11352c}
+.order-badge.past{background:#282d28;color:#d4d9d2;border-color:#92958a}
+.head-left :is([data-do=pause],[data-do=fast])[aria-pressed=true],#buttons [data-do=fast][aria-pressed=true]{color:#b5fee5;background:#174236;border-color:#76bca7}
+.wallet .order-badge{font-size:1.34cqw}
+.serving .order-badge{visibility:hidden}
+.head-left .order-key{color:#b1f5db;letter-spacing:.03em}
+.head-left .refilled{color:#adf5d1;border-left:1px solid #c4a67870;padding-left:.85em}
+.plate.empty,.wallet.empty{border-color:#ffa677}
+.empty strong{color:#ffbe92}
+#feedback .top-up,#panel .top-up{margin-top:.48em;padding-top:.5em;border-top:1px solid #deb56b55;
+  color:#a7f2d0;line-height:1.35;font-size:.96em}
+#panel[data-screen=showdown] .top-up{text-align:center}
+:is(.s1,.s5) .move{left:calc(50% + var(--side) * 2.55cqw);bottom:119%}
+/* 箭头和名牌共用座位坐标。两侧向外错开，让中间保持足够空间显示动作和金额。 */
+#turnArrow{pointer-events:none;position:absolute;z-index:8;display:block;width:min(3.25cqw,5.7cqh);height:auto;
+  left:calc(var(--x) - 4.65cqw);top:calc(var(--y) - 2.86cqh);transform:translate(-50%,-100%);
+  filter:drop-shadow(0 .18cqw .14cqw #160c01d9) drop-shadow(0 0 .4cqw #ffbd3c9c)}
+#turnArrow:is([data-actor="4"],[data-actor="5"]){left:calc(var(--x) + 4.65cqw)}
+#turnArrow[data-actor="0"]{left:40.25cqw;top:94.25cqh;transform:translate(-50%,-50%) rotate(-90deg)}
+#stage:has(.wallet .token) #turnArrow[data-actor="0"]{left:36.15cqw}
+#stage:is(.dealing,.waiting,.serving,.watching,.end) #turnArrow{display:none}
+#stage:not(.briefing,.watching) .seat.focus .move:not(.decision){
+  font-size:min(1.29cqw,2.34cqh);font-weight:750;line-height:1.5;padding:.09em .55em;
+  bottom:118%;left:calc(50% + 1.75cqw);box-shadow:0 .2em .6em #0009;text-shadow:none}
+#stage:not(.briefing,.watching) :is(.s4,.s5).focus .move:not(.decision){left:calc(50% - 1.75cqw)}
+/* 即使又轮到这个座位，箭头和步号也不覆盖上一笔。亮底只用于刚出手的那一席。 */
+#stage .seat .decision,#stage .hero-action{
+  font-size:min(1.13cqw,2.04cqh);font-weight:720;line-height:1.5;padding:.1em .54em;
+  left:calc(50% + 2cqw);bottom:118%;box-shadow:0 .12em .38em #0008;
+  color:#ffdc95;border-color:#d9ae68;background:#2c1e0ef7;text-shadow:none}
+#stage :is(.s4,.s5) .decision{left:calc(50% - 2cqw)}
+#stage .decision:is([data-move=Call],[data-move=Check]){color:#a1f2d3;border-color:#65b9a1;background:#062f27f7}
+#stage .decision[data-move=Fold]{color:#ffc4b0;border-color:#ce8674;background:#431f1af7}
+#stage #heroInfo .hero-action{left:auto;right:57.5%;bottom:10.6%;max-width:9.05cqw;transform:none;z-index:8;text-align:center}
+#stage #heroInfo .hero-action[data-move=Raise]{border-radius:.65em}
+#heroInfo .hero-action[data-move=Raise]>.en{display:block;padding-bottom:.2em}
+#stage .seat .decision[data-move=Raise]{font-size:min(1.08cqw,1.98cqh)}
+#stage :is(.seat,#heroInfo) .decision.long{font-size:min(.99cqw,1.82cqh)}
+.decision .en,.action-result .en{font-size:.85em;margin-left:.08em}
+.decision .all-in{display:block;border-top:1px solid currentColor;font-size:.9em}
+.decision:has(.all-in){border-radius:.65em}
+.reading{--action-bg:#ffe09c;--action-ink:#382409}
+.reading[data-action=fold]{--action-bg:#ffc2ac;--action-ink:#581f15}
+.reading:is([data-action=call],[data-action=check]){--action-bg:#9fefd1;--action-ink:#083d30}
+#stage.reading :is(.seat.focus .decision,.wallet.focus~.hero-action){background:var(--action-bg);color:var(--action-ink);border-color:#fff0d7}
+.reading[data-action=fold] .seat.focus .hole{visibility:hidden}
+.reading :is(#guide,#feedback){visibility:hidden}
+.reading .head-left :is([data-do=fast],[data-do=pause]){display:none}
+.reading #actionNote .action-result{position:relative;gap:.5em;overflow:hidden;padding:.85em 1.05em 1em;border-color:var(--action-bg)}
+.action-result>span{display:flex;justify-content:space-between;align-items:center}
+#actionNote .action-result b{color:#fff1d4;font-size:1.16em}
+#actionNote .action-result strong{color:var(--action-bg);font-size:1.34em}
+.action-result i{position:absolute;left:0;bottom:0;width:100%;height:.45cqh;background:var(--action-bg);transform-origin:left}
+.action-result small{font-size:1em;color:#e1cfb1}
+.hole{position:absolute;top:calc(50% + var(--row));left:calc(50% + var(--pocket) - var(--x))}
+.hole :is(.backs,.revealed,.pile){position:absolute;top:0;left:0;transform:translate(-50%,-50%);width:max-content}
+.hole .pile{left:var(--stack)}
+.hole .backs,.hole .revealed{display:flex}
+.back{position:relative;width:2.48cqw;height:6.25cqh;border:.13cqw solid #e6d8b9;border-radius:.21cqw;display:inline-block;box-shadow:inset 0 0 0 .12cqw #192031,0 .2cqw .35cqw #0009;background:repeating-linear-gradient(45deg,#d2c29b66 0 .04cqw,transparent .04cqw .19cqw),repeating-linear-gradient(-45deg,#d2c29b66 0 .04cqw,transparent .04cqw .19cqw),#15273d;margin:0}
+.back::after{content:"♠";display:grid;place-items:center;position:absolute;width:1.38em;height:1.38em;left:50%;top:50%;transform:translate(-50%,-50%);background:#14253f;color:#efcd92;box-shadow:0 0 0 .04cqw #cda969;border-radius:50%;font:.69cqw/1 Georgia,serif}
+.back+.back{margin-left:.22cqw}
+.pile{position:relative;display:inline-flex;align-items:end;gap:.04em;height:2.1em;filter:drop-shadow(.08em .19em .1em #0007)}
+.tower{display:block;position:relative;border-radius:50%;width:1.83em;height:.96em;background:radial-gradient(ellipse closest-side,var(--c) 57%,#fff9 60% 63%,var(--c) 65% 76%,transparent 78%),repeating-conic-gradient(var(--c) 0 32deg,#fff3d2 33deg 45deg);box-shadow:inset 0 0 .1em #0009,0 .13em var(--c),0 .18em #20160f,0 .32em var(--c),0 .36em #241911,0 .49em var(--c),0 .56em #211308;margin-bottom:.54em}
+.tower:nth-child(2){margin-left:-.44em;margin-bottom:.75em;z-index:-1}.tower:nth-child(3){margin-left:-.44em}
+#centerPot{position:absolute;left:var(--mid);top:47.7%;z-index:3;transform:translate(-50%,-50%);font-size:1.55cqw}
+.potlabel{padding:.37em 1em;min-width:11.8cqw;color:var(--cream)}
+.potlabel:has(.contenders){gap:.4em;padding-inline:.55em}
+.potlabel .contenders{border-left:1px solid #dfdaca52;padding-left:.52em;color:#9ce5c6;font-size:.82em;font-weight:600}
+#centerPot .pile{position:absolute;bottom:85%;left:25%;transform:translateX(-50%);font-size:1.4cqw;z-index:-1}
+#roundCue,#potChange{position:absolute;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:.55em;font-size:1.38cqw;line-height:1.2;font-weight:650;white-space:nowrap;text-shadow:0 2px 4px #00130e;pointer-events:none}
+#roundCue{right:108%;color:var(--gold);letter-spacing:.08em}
+#roundCue:has(b){display:grid;gap:.11em;text-align:right;font-size:min(1.1cqw,1.9cqh);line-height:1.18;letter-spacing:0}
+#roundCue b{font-size:1.17em;color:var(--cream)}
+#potChange{left:103%;color:#a1efd0;font-size:1.32cqw}
+/* 中间一席推近时，金额在底池上方，给庄位和本轮投入留出位置。 */
+#stage.reading:not(.separated):has(.s3.focus) #potChange{left:auto;right:0;top:-32%}
+/* 多人局把增量短暂放在人数的位置，避免大额下注盖住右侧的牌。 */
+#stage:not(.separated) #centerPot:has(.contenders) #potChange:not(:empty){left:auto;right:.65em;top:50%;font-size:1.22cqw}
+#centerPot:has(#potChange:not(:empty)) .contenders{visibility:hidden}
+#potChange.refund{display:block;width:4cqw;white-space:normal;text-align:center;font-size:1.28cqw;line-height:1.1;color:var(--gold)}
+#board{position:absolute;top:51.65%;left:var(--mid);transform:translateX(-50%);display:flex;justify-content:center;gap:.94cqw;z-index:3;perspective:36cqw}
+.card{height:14.8cqh;width:7.72cqw;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;color:#181512;background:linear-gradient(142deg,#fffdf6,#f6ecdc 70%,#e6d7bf);border-radius:.54cqw;box-shadow:0 .2em .26em #0009,inset 0 0 0 1px #fff9,inset 0 -.14em .11em #6c412119;line-height:.9;font-size:3.73cqw;font-family:Georgia,"Times New Roman",serif;font-weight:700;transform-origin:center bottom;overflow:hidden}
+.card.red{color:#af131c}
+.card span{display:block;font-size:1.08em;font-family:Arial,"DejaVu Sans",sans-serif;line-height:.8}
+.card.made{outline:.135cqw solid #ffd777;box-shadow:0 0 .47cqw #ffd992,0 0 1.4cqw #ffad32a1,0 .18cqw .4cqw #000b}
+#board .card{height:14.8cqh;font-size:min(3.56cqw,7cqh)}
+.revealed .card{width:2.9cqw;height:7.2cqh;border-radius:.25cqw;font-size:1.65cqw;margin:0 .08em;gap:.18em}
+.revealed .card span{font-size:.9em}
+#board .placeholder{height:13.8cqh;width:7.5cqw;border:.13cqw dashed #edd5a433;border-radius:.62cqw;background:#031f182e}
+.wrist{width:103.4%}
+.wrist,.fingers{z-index:4;clip-path:polygon(17.5% 100%,23.2% 96%,25.9% 94.2%,29.1% 83%,30.4% 81%,31.9% 80%,32.6% 78.6%,35.7% 77%,39.5% 76.5%,39.6% 97.6%,37% 100%)}
+#heroCards{position:absolute;inset:0;z-index:5;pointer-events:none}
+#heroCards .card{position:absolute;width:8.7%;height:22.7%;top:68.6%;left:42.9%;font-size:min(4.22cqw,8.4cqh);justify-content:flex-start;align-items:flex-start;gap:.13em;padding:.57cqh 0 0 .74cqw}
+#heroCards .card+.card{left:48.4%}
+#heroCards.out .card{filter:grayscale(1) brightness(.69)}
+.fingers{left:3.7%;z-index:6;clip-path:polygon(17.5% 100%,23.5% 96%,26% 94.1%,29.4% 83.4%,32.7% 78.8%,37.1% 78.5%,38% 85.8%,39% 86.5%,41.5% 85.1%,44.5% 83%,45.61% 82.92%,46.25% 83.13%,46.61% 83.52%,46.94% 84.21%,47.09% 85.1%,47.05% 86.4%,46.86% 87.1%,46.5% 88%,44.4% 90.36%,41.4% 93.54%,37.3% 99.6%)}
+.wallet{position:absolute;z-index:7;bottom:2.8%;left:var(--mid);transform:translateX(-50%);padding:.36em 1.34em;font-size:1.6cqw;border-radius:.46em}
+.wallet:has(.player-label){height:5.6cqh;width:10.85cqw;padding:0 1.7cqw 0 1.15cqw;font-size:1.32cqw}
+.wallet .round-bet{font-size:min(1.06cqw,1.94cqh)}
+.rank-tag{position:absolute;z-index:7;left:58%;top:75%;display:grid;color:var(--gold);font-size:1.26cqw;text-shadow:0 .13em .2em #000}
+.rank-tag b{font-size:2.1cqw;line-height:1.25}
+.rank-tag small{font-size:1.27cqw;font-weight:550;color:#efddbd;vertical-align:.14em}
+.rank-tag span{color:#ffeac9}
+.floating-actions{position:absolute;display:flex;gap:.54cqw;z-index:8;left:2%;top:74%;font-size:1.22cqw}
+.floating-actions button{background:#071d19df;color:#ffdda1}
+#openCoach.ask-play{background:linear-gradient(110deg,#104635,#0a2a22);border-color:#e5c385;color:#fff1cf}
+#openCoach.ask-play svg{color:var(--gold)}
+#openCoach.ask-play svg+svg{width:1em;height:1em;margin-left:-.43em;margin-right:-.39em}
+#feedback{position:absolute;left:2.15%;bottom:3.3%;max-width:30%;z-index:9;color:#ffe6b7;font-size:1.17cqw;line-height:1.48;text-shadow:0 2px 4px black;background:linear-gradient(100deg,#080b09ee,#0a0b09cf);border-left:.2cqw solid #d8ab65;border-radius:.25cqw .62cqw .62cqw .25cqw;padding:.54em .94em}
+#feedback:empty{display:none}#feedback strong{color:#ffe0a3;font-size:1.32cqw}#feedback div{color:#f1e5cf}
+#feedback .receipt{font-size:.95em;color:#dfc9a6;border-top:1px solid #dbb27750;margin-top:.35em;padding-top:.29em}
+#buttons{position:absolute;z-index:8;right:1.2%;bottom:3.3%;display:flex;justify-content:flex-end;align-items:center;gap:.78cqw;max-width:44.5%;height:7.2%;font-size:1.49cqw}
+#buttons button{min-width:10.64cqw;height:100%;border-radius:.7cqw;padding:0 .86em;white-space:nowrap}
+#buttons button:has(.en),#raise .quick button{flex-direction:column;gap:.08em;padding-block:0;line-height:1.1}
+#buttons .en{font-size:.73em}
+#buttons [data-do=step],#buttons .green[data-do=pause]{min-width:15.6cqw}
+#buttons .now{color:#ffdc9a;font-weight:650;text-shadow:0 0 .22em #000,0 0 .44em #000;white-space:nowrap}
+#buttons .small{font-size:1.27cqw}
+#buttons .your-step{display:grid;text-align:right;line-height:1.25;gap:.15em}
+#buttons .your-step small{color:#b4f1da;font-size:1.08cqw}
+button.green{background:linear-gradient(#087763,#024034);color:#fff4d3;border-color:#f6e4b7}
+button.gold{color:#34210c;background:linear-gradient(#ffda91,#cc8c3e);border-color:#ffe9b9;text-shadow:0 .05em #ffedb8a6}
+#actionNote,#raise{position:absolute;right:1.2%;bottom:11.4%;width:27.7%}
+#actionNote{z-index:8;font-size:min(1.2cqw,2.13cqh)}
+#stage:has(#raise:not([hidden])) #actionNote,#stage:is(.dealing,.waiting,.serving) #actionNote{display:none}
+#actionNote>*{display:grid;justify-content:stretch;width:100%;padding:.64em .82em;gap:.3em;text-align:left;
+  background:linear-gradient(135deg,#102e25f7,#091511f5);border:1px solid #dfc28e9c;border-radius:.72em;line-height:1.28;box-shadow:0 .24em 1em #0006}
+#actionNote button:hover{border-color:var(--gold)}
+#actionNote b{color:var(--gold);font-size:1.08em}
+#actionNote strong,#actionNote em{color:#a4ecd1}
+#actionNote em{font-style:normal;font-size:.94em;white-space:nowrap}
+#actionNote span{font-weight:500}
+#actionNote .bounds span,#actionNote .locked span:first-child{display:flex;justify-content:space-between;align-items:center;gap:.25em}
+#actionNote .sequence{padding:.5em .62em;gap:.22em}
+#actionNote .step-line{display:grid;grid-template-columns:3.2em 1.65em 1fr auto;align-items:center;gap:.48em;padding:.14em .36em}
+#actionNote .step-line small{font-size:.93em;color:#d8d3be;white-space:nowrap}
+#actionNote .step-line b{color:#fff4dc;font-size:1.03em}
+#actionNote .step-line em{font-size:1em;font-weight:650}
+#actionNote .previous em{font-size:.92em}
+#actionNote .step-line i,.played-list i{display:grid;place-items:center;font-size:.94em;font-style:normal;font-weight:bold;
+  width:1.62em;height:1.62em;color:#e4e7e1;border-radius:50%;background:#364941}
+#actionNote .present{background:#503e1d linear-gradient(90deg,#f7c26b,#ffe8ae) bottom left/0% 3px no-repeat;
+  border-radius:.36em;padding-block:.36em}
+#actionNote .present :is(b,small,em){color:#ffe5af;font-weight:700}
+#actionNote .present i{color:#302411;background:var(--gold)}
+#actionNote .upcoming i{color:#0d3326;background:#a4ecd1}
+#actionNote .last-in-line{font-size:.93em;color:#ded3b8;padding:.24em .36em}
+#actionNote .previous-action{padding:.26em .46em;margin-bottom:.28em;background:#0b211df5}
+#actionNote .previous-action+.bounds,#actionNote .previous-action+.locked{padding-block:.47em;gap:.2em}
+#buttons [data-do=step]{font-size:1.37cqw}
+#raise{z-index:12;display:grid;grid-template-columns:31% 1fr;align-items:center;gap:.08em .6em;background:linear-gradient(143deg,#132e26,#091511);border:1px solid #d4ad6b;padding:.23cqw .58cqw;border-radius:1cqw;font-size:min(1.11cqw,1.96cqh);box-shadow:0 .4em 2em #000b}
+#raise header,#raise .row,.line{display:flex;justify-content:space-between;align-items:center;gap:.52em}
+#raise header,#raise .row{grid-column:span 2}
+#raise .row button,#raise header button{padding:.2em .56em}
+#raise header{gap:.25em;white-space:nowrap}
+#raise header .allin-link,.read-play .allin-link{font-size:.9em;padding:.19em .44em;color:#a9eed7;border-color:#a9eed766;background:#153c31}
+#raise header .allin-link:hover,.read-play .allin-link:hover{border-color:#a9eed7}
+#raise input[type=number]{display:block;width:5.25em;min-width:0;background:#0004;border:1px solid var(--fine);border-radius:.37em;padding:.13em .26em;color:var(--gold);font-size:1.19em;font-weight:bold;text-align:right}
+#raise input[type=range]{display:block;width:100%;margin:0;min-width:0;accent-color:#fbd68f}
+#raise .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:.32em}
+#raise .quick button{font-size:.91em;padding:.16em .05em;white-space:nowrap}
+#raise .quick .en{font-size:.85em}
+#raise .quick [aria-pressed=true]{color:#09241c;background:#a3eed4;border-color:#c4f9e4}
+#raise .row span{font-size:.92em;color:#ecc890}
+#raise .min-rule{grid-column:span 2;display:grid;grid-template-columns:100%;gap:0;line-height:1.24;
+  font-size:.98em;color:#abeed8;padding:.19em .55em;background:#174236;border:1px solid #bfe3d248;box-shadow:none}
+#raise .min-rule span{display:flex;justify-content:space-between;align-items:center}
+#raise .min-rule span:first-child{color:#fff3db}
+#raise .min-rule small{font-size:.94em;color:#e4d2af}
+#raise .min-rule b{color:#ffe5ad}
+#raise .min-rule:hover{border-color:#f1d295}
+#stage:has(#raise:not([hidden])) #feedback{max-width:32%;line-height:1.32;padding:.42em .8em}
+#toast{position:absolute;z-index:15;top:1.2%;left:50%;transform:translateX(-50%);background:#0a211df2;border:1px solid #ceab6b;border-radius:.56em;padding:.38em .96em;color:var(--gold);font-size:1.18cqw;box-shadow:0 3px 12px #0008}
+#tableTalk{position:absolute;left:2.1%;top:11%;z-index:3;color:#fff1d9;background:#071d19e6;border:1px solid #cfac6a99;border-radius:.23em 1em 1em 1em;font-size:1.24cqw;padding:.46em .88em;white-space:nowrap;pointer-events:none}
+#tableTalk:empty{display:none}
+#shade{position:absolute;z-index:16;inset:0;background:#060b0970}
+:is(#panel,#dock){position:absolute;inset:0 0 0 auto;width:clamp(328px,31cqw,550px);max-width:100%;padding:1.4em;background:linear-gradient(142deg,#0b241e 0,#041712 70%);color:var(--cream);box-shadow:-12px 0 30px #0008;border-left:.15em solid #dfb973;z-index:17;font-size:clamp(14px,1.15cqw,21px);overflow:auto;scrollbar-width:thin;scrollbar-color:#917543 transparent}
+:is(#panel,#dock) h2,:is(#panel,#dock) h3{display:flex;align-items:center;gap:.45em;margin:0;font-weight:650}:is(#panel,#dock) h2{font-size:1.55em}:is(#panel,#dock) h2 svg{color:var(--gold)}
+:is(#panel,#dock) h3{font-size:1.05em;margin:.4em 0}
+:is(#panel,#dock) section{border-top:1px solid #dec18852;padding:.93em 0}:is(#panel,#dock) section:last-child{padding-bottom:0}
+:is(#panel,#dock) .title{margin-bottom:1.2em}
+:is(#panel,#dock) p{color:#d8ded6;line-height:1.62;margin:.45em 0}
+:is(#panel,#dock) strong,:is(#panel,#dock) .accent{color:var(--gold)}
+:is(#panel,#dock) .big{font-size:2.65em;color:#ffdb88;line-height:1.32;letter-spacing:.02em}
+:is(#panel,#dock) .wide{width:100%;margin-top:.68em}
+:is(#panel,#dock) button.plain{border:0;box-shadow:none;background:transparent;padding:.27em;color:var(--gold)}
+:is(#panel,#dock) .line{padding:.33em 0}:is(#panel,#dock) .setting{padding:.6em 0}
+:is(#panel,#dock) select{background:#102d25;padding:.44em .54em}
+:is(#panel,#dock) input[type=checkbox]{width:1.32em;height:1.32em;accent-color:#e7bf7c}
+#panel .volume{gap:1.15em;padding-bottom:.62em}
+#volume{flex:1;min-width:0;accent-color:var(--gold);cursor:pointer}
+#volumeValue{width:3.1em;text-align:right;color:var(--gold);font-weight:650}
+:is(#panel,#dock) small{font-size:.85em;color:#b9c8c2}
+#panel .opponent select{font-size:.94em;min-width:7.2em}
+#panel .opponent small{color:var(--gold);margin-right:auto}
+#panel .opponent-note{display:block;line-height:1.6;margin:.55em 0}
+#panel .history-row small{display:block;color:#d1b98b}
+:is(#panel,#dock) .guide{padding:.64em .59em;border-top:1px solid #b49b5d3d}
+:is(#panel,#dock) .guide.chosen{background:#e6bd6324;border-radius:.48em}
+.sample{display:flex;flex-wrap:wrap;gap:.21em;margin:.35em 0;font-family:Georgia,serif}
+.sample i{font-style:normal;font-size:1.05em;border-radius:.19em;padding:.05em .25em;display:inline-block;background:#fff4df;color:#21201e;font-weight:600}
+.sample i.red{color:#a21020}
+:is(#panel,#dock) .note{display:block;font-size:.88em;color:#f0c683;margin-top:.55em}:is(#panel,#dock) .topic{color:#eec27b;margin:.68em 0 .33em}
+:is(#panel,#dock) .history-row{padding:.28em 0;color:#e5e6dd}:is(#panel,#dock) .history-row.mine{color:#ffda8b}
+:is(#panel,#dock) .stats{display:grid;gap:.44em;grid-template-columns:repeat(3,1fr);margin:.95em 0}
+:is(#panel,#dock) .stats div{font-size:.87em;background:#ffffff0b;border-radius:.42em;text-align:center;padding:.48em .2em}
+:is(#panel,#dock) .stats b{color:var(--gold);display:block;font-size:1.4em}
+.why{margin:0 0 1em;scroll-margin:4.5em 0 1em}
+:is(#panel,#dock) .why button{margin-top:.42em}
+:is(#panel,#dock) .why small{display:block;line-height:1.5}
+:is(#panel,#dock) .why p{border-left:2px solid var(--gold);padding-left:.75em;overflow-wrap:anywhere;white-space:pre-line}
+.rotate{display:none}
+@media(max-aspect-ratio:1/1){
+  .rotate{display:block;text-align:center;position:fixed;bottom:4vh;left:0;right:0;color:#e7d2ac;font-size:13px}
+}
+@media(max-width:750px){
+  #buttons button{min-width:10.1cqw}
+  :is(#panel,#dock){font-size:13px}
+}
+/* 加注框位于近座名牌和行动按钮之间。 */
+@container (max-width:1100px){
+  #raise .min-rule{line-height:1.15;padding-block:.09em}
+  #raise .row button,#raise header button{padding-block:.13em}
+  #raise .quick button{padding-block:.11em}
+}
+@container (max-width:850px){
+  #raise{font-size:min(1.18cqw,1.95cqh);gap:.08em .48em}
+  #raise .min-rule{padding:.06em .38em}
+  #raise input[type=range]{height:1.65cqw}
+}
+@media(min-aspect-ratio:1.91/1){.head-left,.head-right{font-size:1.04cqw}}
+
+
+/* 桌面上保持五个座位和操作区可见，教练与本手牌局同步。 */
+#layout.coaching #stage{width:76%;height:calc(76cqw * 941 / 1672 / .86)}
+#dock{width:24%;max-width:24%;font-size:clamp(12px,1.05cqw,21px);padding:1.1em;z-index:10}
+#dock .title{margin-bottom:.7em}
+#dock .big{font-size:2.14em}
+#dock .stats{margin:.55em 0}
+#dock section{padding:.65em 0}
+#dock .sample i{font-size:.95em}
+#dock .title,#panel .title{position:sticky;top:-1.4em;background:#0b241e;z-index:1}
+#dock .title{top:-1.1em}
+:is(#panel,#dock) section.demo-play{background:linear-gradient(145deg,#164739,#0e3029 80%);border:1px solid #81b9a563;border-radius:.75em;padding:.88em 1em;margin:0 0 .86em}
+.demo-play header,.demo-move{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25em}
+:is(#panel,#dock) .demo-play header h3{margin:0;color:#f5f7ed}
+:is(#panel,#dock) .demo-play header small{color:#ade9d2}
+.demo-move{margin:.7em 0 .34em;color:var(--gold)}
+.demo-move b{font-size:1.6em;line-height:1.24}
+.demo-move .en{font-size:.58em;font-weight:600;color:#f8e1b8}
+.demo-move .sample{margin:0}
+:is(#panel,#dock) .demo-play p{font-size:.95em;line-height:1.5;color:#f9edd7;margin:.28em 0 .8em}
+:is(#panel,#dock) .demo-play p+h3{border-top:1px solid #c6e9db36;padding-top:.65em;color:#b0f4d9}
+.demo-play ol{padding-left:1.35em;margin:.4em 0 .8em;color:#f5f3e8;line-height:1.56}
+.demo-play li::marker{color:#93dfc4;font-weight:700}
+.demo-play li+li{margin-top:.35em}
+:is(#panel,#dock) .demo-play>small{display:block;line-height:1.5}
+.read-play header{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+:is(#panel,#dock) .read-play header h3{margin:0;color:#ffe4b7;font-size:1.14em}
+.read-play article{padding:.68em 0;border-bottom:1px solid #bce8cf27}
+.read-play article b{color:#a9eed7;line-height:1.45}
+:is(#panel,#dock) .read-play article p{font-size:.98em;line-height:1.6;color:#f3ecdf;margin:.18em 0 0}
+:is(#panel,#dock) .read-play>small{display:block;margin:.72em 0;line-height:1.5}
+#panel .allin-summary{border-radius:.76em;border:1px solid #a8f3cc52;padding:.75em 1em;background:linear-gradient(145deg,#17493a,#0d3027)}
+#panel .allin-summary h3{margin:.2em 0;color:#ffe2a9;font-size:1.38em}
+#panel .allin-summary .stats{margin:.64em 0 .06em}
+#panel[data-screen=allInGuide] .title{margin-bottom:.65em}
+#panel[data-screen=allInGuide] section:not(.allin-summary){padding:.48em 0}
+#panel[data-screen=allInGuide] section h3{margin:.14em 0;color:#a9eed7}
+#panel[data-screen=allInGuide] section p{margin:.25em 0;line-height:1.5}
+#panel[data-screen=allInGuide] .allin-summary h3{color:#ffe2a9}
+:is(#panel,#dock) section.demo-hand{border:0;padding-top:0}
+@media(max-height:500px){
+  #panel[data-screen=coach]{padding:1em;font-size:13px;width:min(64cqw,400px)}
+  #panel[data-screen=coach] .title{top:-1em;margin-bottom:.45em;padding-top:0}
+  #panel .demo-play{padding:.65em .95em}
+}
+.coaching #stage{--inner-y:35.1cqh;--far-y:40.25cqh;--near-y:56.4cqh}
+.coaching .scene{height:86%;mask-image:linear-gradient(black 80%,transparent)}
+.coaching .head-right,.coaching .head-left{min-height:5.8%;top:.73%}
+.coaching #centerPot{top:45.7%}
+.coaching #board{top:50.6%}
+.coaching .card{height:13cqh}
+.coaching #board .card{height:14.8cqh}
+.coaching .revealed .card{height:6.3cqh}
+.coaching #heroCards .card{height:21.7%}
+.coaching #heroCards .card span{margin-top:.15em}
+.coaching .rank-tag{left:58%}
+.coaching #openCoach{border-color:#f4d38d;background:#225442}
+.now:not(.small){font-size:1.26cqw}
+#buttons button{padding:0 .5em}
+
+/* 实战、只读回放与本地练习使用同一张牌桌。 */
+#stage:is(.watching,.practice) [data-do=settings],#stage.practice [data-do=history]{display:none}
+#stage.watching .head-left{border-color:#8bcfb8;background:linear-gradient(#17372c,#091612)}
+#stage.watching .head-left strong{color:#b8f4de}
+#stage.practice .head-left{border-color:#f0b56a;background:linear-gradient(#492e13,#241408)}
+#stage.watching #buttons{gap:.55cqw;font-size:1.34cqw}
+#stage.watching #buttons button{min-width:8.8cqw}
+#stage.watching #feedback{max-width:32%;font-size:1.17cqw}
+#stage.watching #feedback strong{color:#a9f2da}
+#stage.watching [data-do=mark][aria-pressed=true]{color:#1c180c;background:#f1c982}
+#panel .study-row{margin-top:.75em;padding:.6em 0}
+#panel .study-links{display:flex;flex-wrap:wrap;gap:.5em}
+#panel .study-row button{font-size:.92em;padding:.62em .68em}
+#panel .study-row .wide{color:#ffda9c}
+#panel [data-do=erase]{color:#ffd9b3;border-color:#eea77c;background:#592d1d}
+
+/* 开局时保留整张桌面和五位对手，点击开始后才出现盲注和底牌。 */
+#stage:not(.waiting) #welcome,
+#stage:is(.waiting,.dealing) :is(.wrist,.fingers,#centerPot,.floating-actions,#board,#buttons,#feedback),
+.waiting .hole{display:none}
+.waiting .head-left{justify-content:center;text-shadow:0 2px 5px #000}
+.waiting .head-left strong{letter-spacing:.09em;font-family:"Songti SC",SimSun,serif;font-size:1.65cqw}
+#stage.waiting .plate{box-shadow:inset 0 1px #ffe9c456,0 .3em .8em #0008}
+#welcome{position:absolute;inset:42% 0 7%;z-index:4;display:flex;align-items:center;justify-content:center;flex-direction:column;text-shadow:0 .18em .35em #02160f;font-size:1.38cqw;color:#f9e6c1}
+#welcome .crest{display:flex;gap:.6em;align-items:center;color:#edca85;font:2.3cqw/1 Georgia,serif}
+#welcome .crest:before,#welcome .crest:after{content:"";width:8.1cqw;height:1px;background:linear-gradient(90deg,transparent,#deb777)}
+#welcome .crest:after{transform:scaleX(-1)}
+#welcome h1{font:700 min(5cqw,9cqh)/1.32 "Songti SC",STSong,SimSun,serif;color:#ffe6b5;letter-spacing:.19em;padding-left:.19em;margin:.45cqh 0 .8cqh;text-shadow:0 .05em .03em #5a3f20,0 .07em .24em #00120c}
+#welcome .stakes{display:flex;align-items:center;gap:1em;color:#f3e5c8;font-weight:500}
+#welcome .stakes i{width:.27em;height:.27em;transform:rotate(45deg);background:#e2b677}
+#welcome .gold{margin-top:3.55cqh;position:relative;font-weight:700;letter-spacing:.13em;padding:0 1em 0 1.13em;width:21cqw;height:9.25cqh;border-radius:.72cqw;font-size:2cqw;border:1px solid #ffecbb;box-shadow:0 .27cqh #835c28,inset 0 0 0 .22cqw #fce4a966,0 .7cqh 2.4cqh #0007;background:linear-gradient(#ffe1a0,#d49f50)}
+#welcome .gold svg{position:absolute;right:.76em;width:1em;height:1em}
+#welcome .lesson{background:none;box-shadow:none;border:0;color:#e4ceac;font-size:1.35cqw;font-weight:500;margin-top:1.45cqh;padding:.38em 1em}
+#welcome .lesson:hover{color:#ffefc4;text-decoration:underline;text-underline-offset:.3em}
+.dealing .backs{visibility:hidden}
+.dealing .backs.received{visibility:visible}
+#opening,#pack,#delivery{position:absolute;inset:0;z-index:7;pointer-events:none}
+:is(#pack,#delivery) .sleeve{position:absolute;left:-3.325%;top:-8.35%;width:6.65%;height:16.7%;border:.23cqw solid #f4ead4;border-radius:.48cqw;background:
+  repeating-linear-gradient(45deg,#d2c29b66 0 .065cqw,transparent .065cqw .42cqw),
+  repeating-linear-gradient(-45deg,#d2c29b66 0 .065cqw,transparent .065cqw .42cqw),
+  linear-gradient(120deg,#34496b,#0e1d31 75%);box-shadow:inset 0 0 0 .2cqw #122036,inset 0 0 0 .29cqw #dbbf86,0 .19cqh .24cqh #0007;will-change:transform}
+:is(#pack,#delivery) .sleeve:before{content:"♠";position:absolute;top:50%;left:50%;width:1.35em;height:1.35em;display:grid;place-items:center;transform:translate(-50%,-50%);border:.09cqw solid #cda969;box-shadow:0 0 0 .15cqw #14203b;border-radius:50%;background:#14253f;font:1.85cqw/1 Georgia,serif;color:#efcd92}
+#dealStatus{position:absolute;bottom:5%;font-size:1.42cqw;z-index:8}
+#dealStatus{left:3%;color:var(--gold);font-weight:600;text-shadow:0 1px 4px #000;letter-spacing:.1em;padding:.5em 1em .5em 0;background:linear-gradient(90deg,transparent,#100b07d9 50% 92%,transparent)}
+#dealStatus::before{content:"♠";margin-right:.6em}
+/* 头颈来自整桌图。图集解码前只显示持牌姿势，之后保持同一肩线。 */
+#dealer{position:absolute;left:30%;top:6.7%;width:19.8%;height:36.5%;pointer-events:none;
+  mask-image:linear-gradient(transparent 48%,black 56% 95%,transparent 99.2%);
+  clip-path:polygon(0 0,100% 0,100% 100%,48% 100%,45% 94%,33% 95%,32% 100%,0 100%)}
+/* 伸手时露出椅背，遮住整桌图中原本静止的手臂。 */
+#dealer:after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#120b08 10%,#271b15 15%,#0c0605 19%,#170e08 27%,#080403 35%,#0b0705 68%,#24140a 75%,#1b0f09);
+  clip-path:polygon(10% 78%,18.8% 61%,24.6% 50%,78% 50%,83% 65%,85% 78%,82% 87%,74% 89%,37% 89%,30% 89.4%,11% 90.6%)}
+#dealer:before,#dealer canvas{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.93) contrast(1.13) saturate(1.08) drop-shadow(0 .14cqw .16cqw #000b)}
+#dealer:before{content:"";background:url("荷官.png") 0 0 / 300% 200% no-repeat;translate:-4% 0}
+#dealer.ready:before{display:none}
+#dealer.ready{clip-path:none;mask-image:linear-gradient(transparent 48%,black 56% 98%,transparent 100%)}
+#stage.serving :is(#buttons,#feedback,.rank-tag,.floating-actions,#guide,.revealed,.move,#roundCue,#potChange),
+#stage.serving .head-right :is([data-do=history],[data-do=settings]),
+#stage.serving .head-left button,#stage.serving~#dock #liveTips{visibility:hidden}
+#stage:is(.briefing,.guided) .head-right :is([data-do=history],[data-do=settings]),
+#stage.guided :is(.floating-actions,#feedback,[data-do=fast]),#stage.briefing #welcome{display:none}
+#stage:is(.briefing,.guided) .head-right::before{font-size:1.2cqw;padding:0 1em}
+#stage.serving .card.made{outline:none;box-shadow:0 .18cqw .4cqw #000b}
+#brief{position:absolute;inset:42% 9% 4%;z-index:6;display:grid;place-items:center}
+.briefing:has(.catalog,#allInPreview,.allin-examples,.quiz[data-course="6"]) .s3{--y:36.8cqh}
+#briefText{width:53cqw;text-align:center;text-wrap:balance;font-size:1.45cqw;line-height:1.55;color:#fff3dd;text-shadow:0 .09em .2em #0008}
+#briefText small,#guide header{color:#e4c187;font-weight:650;letter-spacing:.07em}
+#briefText h2,#guide h2{margin:.12em 0;line-height:1.32;color:#ffe3af}
+#briefText h2{font:700 2.62cqw/1.36 "Songti SC",STSong,SimSun,serif}
+#briefText p,#guide p{margin:.35em 0}
+#briefText b{color:var(--gold)}
+#briefText .math{display:flex;justify-content:center;align-items:baseline;gap:.75em;margin:.46em auto .3em;padding:.28em 1.2em;
+  width:fit-content;background:#041e19de;border:1px solid #dab47780;border-radius:.64em;color:#ffefd6;white-space:nowrap}
+#briefText .math b,#briefText .math strong{font-size:1.22em}
+#briefText .math strong{color:#9df4d2}
+#briefText .try-price{display:flex;justify-content:center;gap:.6em;margin:.62em 0}
+#briefText .try-price button{padding:.35em 1.1em;border-radius:3em;font-size:.95em}
+#briefText .try-price [aria-pressed=true]{color:#122820;background:#9be4cb;border-color:#d3ffeb}
+#briefText:has(#orderPreview,#wagerPreview) .try-price{margin:.5em auto}
+#briefText:has(#wagerPreview) .try-price button{padding:.36em .9em}
+#wagerPreview .math{gap:.55em}
+#wagerPreview .math span{color:#ffe8be;border-right:1px solid #e1c08080;padding-right:.7em;margin-right:.15em}
+#briefText:has(#orderPreview) footer{margin-top:.65em}
+#briefText .route{display:flex;justify-content:center;align-items:center;white-space:nowrap;gap:.35em;margin:.52em auto;
+  padding:.62em .55em;background:#041e19eb;border:1px solid #d8b3788a;border-radius:.7em;color:#ddb67b;font-size:.94em}
+.route span,.turn-list li{display:flex;align-items:center;gap:.3em;color:#ffefd4}
+.route i,.turn-list i{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;line-height:1;
+  font-size:.83em;font-style:normal;font-weight:750;border-radius:50%;background:#255044;color:#fff2cf;text-shadow:none}
+.route span:first-child i,.turn-list li:first-child i{background:#ffda90;color:#14261d}
+.route span:first-child,.turn-list li:first-child b{color:#ffda90}
+#briefText:has(#sizePreview,#responsePreview){font-size:1.37cqw;line-height:1.36}
+#briefText:has(#sizePreview,#responsePreview) :is(.try-price,footer){margin:.42em auto 0}
+#briefText:has(#responsePreview) .route{padding:.42em;gap:.52em;font-size:1.02em}
+.size-cards{display:grid;grid-template-columns:1fr 1fr;gap:.72em;text-align:center}
+.size-cards article{background:#09261ff2;border:1px solid #b7e9cb75;border-radius:.62em;padding:.36em .45em;line-height:1.35}
+.size-cards article+article{background:#241d12ee;border-color:#eaca8580}
+#briefText .size-cards strong,#panel .size-cards strong{color:#a5f2d9;font-size:1.09em}
+#briefText .size-cards article+article strong,#panel .size-cards article+article strong{color:#ffda9b}
+#briefText .size-cards small,#panel .size-cards small{color:#f4e6d0;font-size:.93em;letter-spacing:0;font-weight:500}
+#panel .size-cards{gap:.48em;margin:.8em 0}
+#panel .size-cards article{padding:.7em .35em;display:grid;gap:.48em;align-content:start}
+#panel .size-cards strong{font-size:1em}
+#responsePreview{color:#aff3db;margin:.5em auto;min-height:2.72em;display:grid;place-content:center}
+#briefText .catalog{font-size:1.36cqw;line-height:1.32}
+.catalog nav{display:grid;grid-template-columns:1fr 1fr;gap:.36em .65em;margin-top:.42em}
+.catalog nav button{display:flex;align-items:center;text-align:left;gap:.8em;padding:.34em .72em;background:linear-gradient(110deg,#103229fa,#071c19f2);border-color:#b9af817a}
+.catalog nav button:last-child:nth-child(odd){grid-column:1/-1}
+#briefText:has(#allInPreview,.allin-examples){font-size:1.39cqw;line-height:1.4}
+#briefText:has(#allInPreview,.allin-examples) footer{margin-top:.62em}
+#briefText:has(#allInPreview) .try-price button{padding:.38em .78em}
+#allInPreview{padding:.58em .8em;background:#08251eed;border:1px solid #9ce7c15c;border-radius:.68em}
+#allInPreview b{color:#a2efcf}
+.catalog nav button:is(:hover,:focus-visible){border-color:#ffe8aa;background:#174430}
+.catalog nav i{font:600 1.42em Georgia,serif;color:#e7bc80}
+.catalog nav em{margin-left:auto;color:#ffdc96;font:600 1.35em Georgia,serif}
+.catalog nav .tried em{font:bold .89em system-ui;color:#a1f9d7}
+#briefText .catalog nav b{color:#fff2d5;font-size:1.05em}
+#briefText .catalog nav small{display:block;font-size:.83em;letter-spacing:0;font-weight:500;color:#c6dfd4;margin-top:.12em}
+#briefText .catalog footer{margin-top:.67em}
+#briefText .quiz h2{font-size:2.1cqw;line-height:1.38;margin:.38em auto}
+#briefText .quiz footer{margin-top:.7em}
+#answerText{margin:.5em auto 0;background:#091f19ee;border:1px solid #ddb97975;border-radius:.6em;min-height:4.1em;
+  padding:.58em 1.1em;color:#b4f8da;line-height:1.44;display:flex;justify-content:center;align-items:center;gap:.72em;text-align:left}
+#answerText b{white-space:nowrap}
+.briefing:has(#orderPreview) .move{font-size:1.18cqw}
+#panel .turn-list{padding:0;margin:.65em 0;list-style:none}
+.played-list{padding:0;margin:.4em 0 1em;list-style:none}
+.played-list li{display:flex;align-items:center;gap:.65em;padding:.38em .64em;border-bottom:1px solid #bcab8533}
+.played-list li span{margin-left:auto;color:#a9ebcf}
+.past-round summary{cursor:pointer;padding:.7em .6em;border-radius:.44em;margin-top:.38em;background:#143a31;color:#ffe4ad}
+#panel .initial-order{color:#ffdf9d;font-weight:650}
+.street-list>div,.wager-summary>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4em;padding:.52em .7em;margin:.3em 0;background:#143a31;border-radius:.42em}
+.street-list b,.wager-summary b{color:#ffdf9d}
+.wager-summary i{display:grid;place-items:center;background:#285647;color:#b5f4db;width:1.5em;height:1.5em;border-radius:50%;font-size:.9em;font-style:normal}
+.wager-summary span{margin-right:auto}
+.wager-summary b{white-space:nowrap}
+#panel .wager-summary p{margin:.35em .3em .82em;font-size:.97em;line-height:1.52}
+.turn-list li{padding:.56em .64em;gap:.62em;border-bottom:1px solid #bcab8540}
+.turn-list li:first-child{background:#244339;border-radius:.54em;border:1px solid #e6b87580}
+.turn-list li span{margin-left:auto;color:#a9ebcf;font-size:.92em}
+#panel .match-list li{background:none;border:0;border-bottom:1px solid #bcab8540;border-radius:0;padding:.58em .15em}
+#panel .match-list b{color:#ffefd4;min-width:5em}
+#panel .match-list span{font-size:.96em}
+#briefText:has(.math) footer{margin-top:.68em}
+.briefing .focus .move{font-size:1.24cqw}
+#briefText .example,#briefText footer{display:flex;justify-content:center;align-items:center;gap:.7em}
+#briefText .example{font-size:1.29cqw;color:#edd3ab}
+#briefText .sample{margin:0 .6em 0 0;font-size:1.14em}
+#briefText footer{margin-top:1em}
+#briefText footer button{padding:.55em 1.4em}
+#guide{position:absolute;z-index:9;left:1.8%;bottom:1.5%;width:31.5cqw;padding:.66cqw 1.15cqw .85cqw;border:1px solid #d5b06e;border-radius:1cqw;background:linear-gradient(145deg,#0d3129fa,#07130ffb);box-shadow:0 .6cqw 1.8cqw #0008;color:#fff7e7;font-size:min(1.36cqw,2.35cqh);line-height:1.28}
+#guide header{float:right;display:flex;align-items:center;gap:.6em;font-size:.8em;padding-top:.15em}
+#guide header button{color:var(--gold);padding:.28em .67em;border-radius:1.2em;background:#031b15}
+#guide h2{margin-top:0;font-size:1.16em}
+#guide strong{display:block;color:#97ecd0}
+#guide .round-price{margin-top:.32em;color:#ffe0a4;font-size:.94em}
+#guide .gold{margin-top:.36em;padding:.46em 1em}
+@media(max-width:850px){
+  #briefText{font-size:1.65cqw;line-height:1.42}
+  #briefText footer{margin-top:.65em}
+  #briefText small,#briefText .example{font-size:1.43cqw}
+  #briefText:has(#orderPreview,#wagerPreview){font-size:1.56cqw;line-height:1.36}
+  #orderPreview .route{font-size:.86em;gap:.23em}
+}
+
+/* 对照三种打法、摊牌比大小。居中显示，保持两手五张牌并排。 */
+#choicePreview{margin:.45em auto .32em;padding:.4em 1em;background:#061c18e6;border:1px solid #dab47770;border-radius:.62em;line-height:1.48}
+#briefText:has(#choicePreview) footer{margin-top:.58em}
+#choicePreview b{color:#a2fad6}
+#guide header button[data-do=tactics]{background:#ffe2a6;color:#24210f}
+#guide p,#guide strong{text-wrap:pretty}
+#layout:has(#panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past])) #shade{background:#0309059e;backdrop-filter:blur(3px)}
+#panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]){
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);width:57em;max-width:96%;max-height:96%;padding:1.12em 1.6em 1.25em;
+  font-size:clamp(10px,min(1.35cqw,2.48cqh),26px);border:1px solid #dab174;border-radius:1.15em;
+  background:radial-gradient(ellipse at 46% 0,#1e493b 0%,transparent 75%),linear-gradient(125deg,#081e19,#081410);
+  box-shadow:0 1.4em 4em #000b,inset 0 0 0 .22em #08130faa,inset 0 0 0 .27em #cfb07255;
+}
+#panel[data-screen=tactics]{width:49em}
+#panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]) .title{margin:0;background:none;position:static;padding:0}
+#panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]) .title h2{font-size:1.08em;color:#f1d79d;letter-spacing:.1em}
+#panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]) footer{margin-top:1.05em;border-top:1px solid #dbbe8447;padding-top:1em;display:flex;gap:.55em;align-items:center;justify-content:end;font-size:.94em}
+#panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]) footer :first-child{margin-right:auto}
+#panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]) footer button{padding:.55em .92em;white-space:nowrap}
+#panel .tactic-intro{margin:.75em 0 1.15em}
+#panel .tactic-intro>div{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+#panel .tactic-intro h3{font-size:1.5em;margin:.15em 0}
+#panel .tactic-intro p{color:#f9edcd}
+#panel .options{display:grid;grid-template-columns:repeat(3,1fr);gap:.72em}
+.options article,.five{padding:1.15em;border:1px solid #f2e2bb43;background:#06140fc4;border-radius:.78em}
+.options article:first-child,.five.awarded{border-color:#e6b96c;background:linear-gradient(145deg,#214739,#0d291e);box-shadow:inset 0 0 1em #e9b56210}
+.options article>span{display:block;font-size:.83em;color:#b1c7be}
+.options article:first-child>span{color:#ffda95}
+.options b{display:block;font-size:1.4em;margin:.35em 0}
+#panel .options p{font-size:.96em;margin-bottom:0}
+#panel[data-screen=tactics] footer span{color:#bdd2c8}
+.verdict,.legend{text-align:center}
+.verdict>div{letter-spacing:.05em;color:#a8edd4;font-weight:650}
+#panel .verdict h3{display:block;margin:.12em 0;font:700 2.22em/1.2 "Songti SC",SimSun,serif;color:#ffe1a9}
+#panel .verdict p{margin:.38em 0 .9em;color:#fff7e8;line-height:1.45;font-size:1.06em}
+#panel[data-screen=showdown] nav{display:flex;gap:.48em;justify-content:center;flex-wrap:wrap;margin:.48em 0 .85em;align-items:center;font-size:.9em}
+#panel[data-screen=showdown] nav button{border-radius:2em;padding:.32em .8em}
+#panel[data-screen=showdown] nav [aria-pressed=true]{background:#a8e5ce;border-color:#c5fee7;color:#0a241a}
+.matchup{display:flex;align-items:center;justify-content:center;gap:.5em}
+.matchup>b{color:#edce92;font-size:1.6em}
+.five{width:47%;padding:.9em 1em .75em}
+.five header,.best{display:flex;align-items:center}
+.five header{margin:0 0 .9em;gap:.72em}
+.five header b{font-size:1.22em;line-height:1.25}
+.five header em{font-weight:600;font-style:normal;color:#f3d59e}
+.five header span{margin-left:auto;border-radius:2em;padding:.2em .85em;font-size:.86em;background:#ffe0a1;color:#28200e;font-weight:700}
+.best{gap:.61em;text-align:center}
+.best>div{flex:1;min-width:0}
+.best .pip{display:grid;place-content:center;height:2.83em;line-height:1.12;color:#151b19;font:bold 1.92em/1.12 Georgia,serif;background:linear-gradient(155deg,#fffdf8,#f4e9d3);
+  border-radius:.15em;box-shadow:0 .08em .19em #0008;letter-spacing:-.02em}
+.best .pip.red{color:#af192a}
+.best .pip span{font-size:1.04em}
+.best .key .pip{outline:.085em solid #ffc352;outline-offset:.06em;box-shadow:0 0 .46em #f5ae3899;background:#fff9e6}
+/* 底牌用青色，公共牌用蓝灰色。来源写在牌下，金框只用于比大小。 */
+.source-card{text-align:center}
+.sourced-five .source-tag,#panel .sourced-five .source-tag{display:block;white-space:nowrap;background:#2b4052;color:#dfeafa;
+  font:600 .86em/1.38 system-ui,sans-serif;border-radius:.22em;margin-top:.36em}
+.sourced-five [data-source=pocket] .source-tag,#panel .sourced-five [data-source=pocket] .source-tag{background:#81e9d5;color:#063931;font-weight:750}
+.source-count{color:#dceae4;text-align:center;white-space:nowrap;font-size:.91em;line-height:1.22;margin-top:.46em}
+#panel .best .source-tag{margin-top:.58em}
+.legend{font-size:.86em;color:#ccdbd3;margin:.78em auto 1em}
+.ladder{display:flex;align-items:center;gap:.25em;font-size:.92em;white-space:nowrap}
+.ladder span{flex:auto;text-align:center;border:1px solid #fdf2cf16;border-radius:.34em;padding:.4em .22em;background:#ffffff09;color:#d2ded7}
+.ladder .higher{color:#162318;background:#ffdb94;font-weight:700}
+.ladder .lower{color:#b7f8dd;border-color:#86d3b4;background:#123931}
+.ladder b{color:#d9b77a;margin:0 .12em}
+@media(max-width:850px),(max-height:480px){
+  #briefText:has(#choicePreview){font-size:1.56cqw;line-height:1.35}
+  #briefText:has(#choicePreview) .try-price{margin:.42em 0}
+  #choicePreview{line-height:1.38;padding:.3em .5em}
+  #panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]){font-size:clamp(10px,1.67cqw,14px);padding:.72em 1.05em .86em}
+  #panel .verdict h3{font-size:1.84em}
+  #panel .verdict p{margin:.26em 0 .52em}
+  .five{padding:.52em .8em}
+  .five header{margin-bottom:.65em}
+  .best .pip{font-size:1.6em}
+  .legend{margin:.5em auto}
+  #panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]) footer{font-size:.95em;gap:.3em;margin-top:.62em;padding-top:.65em}
+  #panel:is([data-screen=showdown],[data-screen=details],[data-screen=tactics],[data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]) footer button{padding:.46em .68em}
+  .options article{padding:.68em}
+  #panel[data-screen=tactics]{width:52em}
+  #panel .tactic-intro{margin:.43em 0 .52em}
+  #panel .tactic-intro p,#panel .options p{line-height:1.39}
+  #panel .options b{margin:.2em 0}
+}
+#panel .recap{display:flex;flex-wrap:wrap;gap:.55em;margin-top:.75em;font-size:.91em}
+#panel .recap button{padding:.4em .75em}
+#panel .recap [aria-pressed=true]{background:#a8e5ce;color:#10291f;border-color:#b7f6df}
+#panel .last-lesson{display:flex;align-items:center;gap:.9em;margin-top:.88em;color:#ffe0a4;font-size:.94em}
+#panel .last-lesson button{padding:.42em .78em;color:#10291f;background:#a8e5ce;white-space:nowrap}
+#panel .last-lesson button:last-child{margin-left:auto;color:#ffe1a9;background:#0c241e}
+#panel .options:has(article:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+
+/* 标准比赛和自由练习共用原牌桌。名牌仍只显示能投入此手的筹码。 */
+#welcome .gold{margin-top:2.8cqh;width:25.2cqw;letter-spacing:.08em;gap:.59em;justify-content:flex-start}
+#welcome .gold svg:first-child{position:static;width:1.27em;height:1.27em}
+#welcome .gold span{letter-spacing:0;border-left:1px solid #8b5b24;padding-left:.85em;font-size:.74em}
+#welcome nav{display:flex;align-items:center;gap:0;margin-top:2cqh}
+#welcome nav .lesson{gap:.45em;margin:0;padding:.28em 1.05em;color:#fff1ce;font-size:1.35cqw;text-shadow:0 1px 5px #001b12;border-radius:0}
+#welcome nav .lesson+.lesson{border-left:1px solid #d2b87e88}
+#welcome nav svg{color:#f6ce89;width:1.08em;height:1.08em}
+.competing .head-left{gap:.85cqw;padding-inline:.85cqw;white-space:nowrap}
+.competing .head-left strong{font-size:1.24cqw}
+.competing .head-left .rise{color:#d5c9b4}
+.competing .head-left .rank-link{background:#41321a;color:#ffe29f;border-color:#d1a25e}
+.competing .head-left button:hover{background:#45351c}
+.competing .seat .plate:not(:has(.token)){gap:.5em;font-size:.95em}
+.eliminated .plate{opacity:.76;border-color:#8f8c80}
+.eliminated .plate strong{color:#e7d7c1;font-weight:500}
+#panel:is([data-screen=rules],[data-screen=ranking],[data-screen=final],[data-screen=past]){width:47em}
+#panel .podium{text-align:center;margin:.14em 0 .78em}
+#panel .podium h3{font:700 2.06em/1.26 "Songti SC",STSong,SimSun,serif;color:#ffdfa1;display:block;margin:.15em 0;letter-spacing:.05em}
+#panel .podium small{color:#b2e4d2;letter-spacing:.06em}
+#panel .podium p{margin:.3em auto;max-width:36em;text-wrap:balance}
+#panel .match-rules{display:grid;grid-template-columns:1fr 1fr;gap:.9em;margin:1.35em 0}
+#panel .match-rules div{padding:1.02em;background:#143b2e;border:1px solid #6a957967;border-radius:.64em;line-height:1.68;color:#edede2}
+#panel .match-rules div+div{background:#342f1c;border-color:#c8a66463}
+#panel .match-rules b{display:block;color:#9ff0cf;font-size:1.34em;margin-bottom:.25em}
+#panel .match-rules div+div b{color:#ffdc9c}
+#panel .level-title{display:flex;justify-content:space-between;color:#ffe3ae}
+#panel .level-title span{color:#cbddcf}
+#panel .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:.38em;margin:.75em 0}
+#panel .levels div{padding:.58em .1em;border:1px solid transparent;text-align:center;border-radius:.42em;background:#ffffff0a}
+#panel .levels b{display:block;font-size:1.1em;margin-top:.14em}
+#panel .levels .current{background:#12483a;border-color:#78d6b1;color:#d0ffed}
+#panel .levels .current small{color:inherit}
+#panel .scores{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;margin:.76em 0}
+.scores :is(th,td){line-height:1.3;padding:.385em .75em;border-bottom:1px solid #ebdcad26}
+.scores :is(th,td):nth-child(-n+2){text-align:left}
+.scores th{font-size:.9em;font-weight:500;color:#bccebf}
+.scores td:nth-child(5){font-weight:700;color:var(--gold)}
+.scores td:nth-child(1){width:5em;color:#efd6a2}
+.scores .you{background:linear-gradient(90deg,#146149,#0d4737);color:#e3fff6}
+.scores .gain{color:#94e8c3}
+.scores .gone{color:#b2b3a9}
+.scores svg{width:1.07em;height:1.07em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7px;stroke-linecap:round}
+#panel .highlights{display:flex;align-items:center;justify-content:space-around;gap:.35em;text-align:center;padding:.68em 0;background:#fbe9c408;border-radius:.45em;font-size:.9em;color:#bfd2c6}
+#panel .highlights b{display:block;margin-top:.12em;font-size:1.18em;color:#ffe2a9}
+#panel .summary{font-size:.91em;line-height:1.42;margin-top:.75em}
+#panel .past{display:grid;grid-template-columns:1.7fr 1.1fr 1fr auto;padding-inline:.55em;font-size:.86em;line-height:1.94}
+#panel .past span{font-weight:400;color:#cee0d4}
+@media(max-height:550px),(max-width:820px){
+  #panel .podium{margin:.2em 0 .45em}
+  #panel .podium h3{font-size:1.55em}
+  #panel .podium p{line-height:1.35}
+  #panel .scores{margin:.42em 0}
+  .scores :is(th,td){padding:.16em .55em;line-height:1.24}
+  #panel .match-rules{margin:.6em 0}
+  #panel .match-rules div{padding:.7em .85em}
+  #panel .highlights{padding:.32em}
+  #panel .summary{margin:.55em 0;font-size:.94em}
+  #panel .levels div{padding:.32em .1em}
+}
+.waiting:not(.briefing) .plate strong{display:none}
+#panel:is([data-screen=final],[data-screen=past],[data-screen=ranking]) footer{margin-top:.66em;padding-top:.74em}
+@media(max-height:550px),(max-width:820px){
+  #panel:is([data-screen=ranking],[data-screen=final],[data-screen=past]){width:52em}
+  #panel:is([data-screen=ranking],[data-screen=final],[data-screen=past]) footer{margin-top:.4em;padding-top:.42em}
+  #panel .levels{margin:.48em 0}
+  #panel[data-screen=ranking]>p{margin:.4em 0;line-height:1.34}
+  #panel .summary{font-size:.9em;line-height:1.28}
+  #panel .highlights b{display:inline;margin-left:.25em}
+}
+
+/* 全桌弃牌后，分别展示两张底牌和这一刻的最佳组合。 */
+.matchup.solo{gap:1.15em;margin:.9em 0}
+.solo .five{width:30em;padding:1em 1.28em;align-self:stretch}
+.solo .pocket{width:13.2em}
+.solo .pocket header{justify-content:center;color:#acebd2}
+.solo .best{gap:.76em}
+.solo .best .pip{font-size:2.18em}
+.solo .pocket .pip{height:3.27em;line-height:1.23}
+.solo .short-hand{display:flex;flex-direction:column;justify-content:center;background:#ffffff07}
+.solo .short-hand header{color:var(--gold);margin-bottom:.28em}
+#panel .short-hand p{font-size:1.08em;text-wrap:pretty;line-height:1.72}
+.board-source{display:flex;align-items:center;justify-content:center;gap:.9em;color:#d6e5dc;font-size:.98em;margin:.72em 0 1em}
+.board-source .sample{gap:.33em;margin:0}
+@media(max-width:850px),(max-height:480px){
+  .matchup.solo{margin:.55em 0;gap:.82em}
+  .solo .five{padding:.65em .95em;width:28em}
+  .solo .pocket{width:12em}
+  .solo .best .pip{font-size:1.84em}
+  .board-source{margin:.5em 0 .65em}
+}
+@media(max-width:850px),(max-height:480px){
+  #panel:has(.solo) .last-lesson{margin-top:.4em}
+  #panel:has(.solo):has(.last-lesson) .solo .best .pip{font-size:1.62em}
+  #panel:has(.solo):has(.last-lesson) .solo .five{padding-block:.42em}
+  #panel:has(.solo):has(.last-lesson) .board-source{margin:.36em 0}
+  #panel[data-screen=showdown]:has(.solo) footer{margin-top:.4em;padding-top:.48em}
+}
+
+/* 每手结算的投入、分池和退款。表格中的色条和各池标题使用同一色标。 */
+#panel[data-screen=details]{width:64em;padding:1.05em 1.48em 1.2em;font-size:clamp(12px,min(1.32cqw,2.35cqh),26px)}
+#panel[data-screen=details] .top-up{text-align:center;margin:.46em 0 0;padding:0;border:0}
+#panel[data-screen=details] .title h2{letter-spacing:.04em}
+#panel[data-screen=details] footer{margin-top:.65em;padding-top:.7em;flex-wrap:wrap}
+#panel[data-screen=details] footer strong{flex:1}
+#panel[data-screen=details] .comparison{max-width:38em;margin:auto}
+.part0{--ink:#ffda91}.part1{--ink:#80efd0}.part2{--ink:#9ccaff}.part3{--ink:#d8baff}.part4{--ink:#f6ac87}.returned{--ink:#c0c8cb}
+.payout-total{display:flex;align-items:center;justify-content:center;gap:.62em;flex-wrap:wrap;font-weight:650;color:#eceee0;margin:.1em auto .28em}
+.payout-total b{font-size:1.35em;margin-left:.14em}
+.payout-total i{color:#93ae9e;font-style:normal}
+.pool-chip{display:inline-flex;align-items:center;white-space:nowrap;gap:.2em;color:var(--ink)}
+.pool-chip:before{content:'';width:.58em;height:.58em;border-radius:50%;background:var(--ink);margin-right:.16em;box-shadow:inset 0 0 .1em #fff6}
+#panel .pool-rule{margin:.2em auto .76em;text-align:center;font-size:.94em;color:#d3e2d9;text-wrap:balance}
+.payout-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:1.35em;align-items:start}
+#panel .payout-body h3{font-size:1.04em;font-weight:700;margin:0 0 .48em;justify-content:space-between}
+#panel .payout-body h3 small{font-size:.8em;font-weight:500;color:#a3d6bf}
+.player-ledger table{width:100%;border-collapse:collapse;text-align:right;line-height:1.38;font-size:.95em;white-space:nowrap}
+.player-ledger td,.player-ledger th{padding:.36em .46em;font-weight:550}
+.player-ledger th:first-child{text-align:left}
+.player-ledger thead th{color:#bcd2c7;background:#051a16ad;font-size:.91em;font-weight:500}
+.player-ledger tbody tr{border-bottom:1px solid #bde3cd24}
+.player-ledger tbody tr:has([aria-pressed=true]){background:#25634e70;box-shadow:inset .16em 0 #91e2c0}
+.player-ledger tbody th{padding:0}
+.player-ledger tbody tr:hover{background:#b5cfbe12}
+.player-ledger .seat-bill{width:100%;display:grid;grid-template-columns:1fr auto;gap:.2em .42em;text-align:left;align-items:center;
+  border:0;box-shadow:none;background:none;color:#f9f4e3;border-radius:0;font-size:1em;padding:.33em .45em .3em .56em;font-weight:650}
+.seat-bill span{font-size:.84em;color:#b7cec2;font-weight:500}
+.seat-bill[aria-pressed=true]{color:#a0f2d3}
+.seat-bill .stake-bar{grid-column:1/-1;display:flex;height:.24em;min-height:2px;border-radius:3px;overflow:hidden}
+.stake-bar i{background:var(--ink)}
+.stake-bar .returned{background:repeating-linear-gradient(115deg,#c0c8cb 0 3px,#768788 3px 5px)}
+.player-ledger tfoot{color:#f5dcac;background:#eadab40a}
+.player-ledger .plus{color:#90edbf;font-weight:bold}
+.player-ledger .minus{color:#ffb09c}
+#seatBreakdown{background:#031710aa;color:#d8e4d8;border:1px solid #a5d9c235;border-radius:.66em;margin-top:.58em;font-size:.91em;padding:.56em .8em;line-height:1.6}
+#seatBreakdown .pool-chip{font-weight:650}
+#panel #seatBreakdown p{font-size:.96em;color:#d4c59f;line-height:1.43;margin:.16em 0 0}
+.pool-card{border:1px solid #f2e2bb38;border-radius:.7em;padding:.65em .82em;background:linear-gradient(115deg,#0b2821,#041510c9);box-shadow:inset .2em 0 var(--ink)}
+.pool-card+.pool-card{margin-top:.6em}
+.pool-card header{display:flex;align-items:center;gap:.53em;flex-wrap:wrap;margin-bottom:.36em;color:var(--ink)}
+.pool-card header b{font-size:1.15em;white-space:nowrap}
+.pool-card header span{color:#c5d6ca;font-size:.83em;flex:1;min-width:7em}
+.pool-card header button{font-size:.85em;color:#f4e0b9;padding:.24em .64em;white-space:nowrap;border-color:#ccba885c;background:#ffffff08}
+.pool-card dl{display:grid;grid-template-columns:3.46em 1fr;gap:.21em .45em;margin:0;font-size:.94em;line-height:1.48}
+.pool-card dd,.pool-card dt{margin:0}
+.pool-card dt{color:#b0cdbf}
+.pool-card dd span{color:#dfdec9;font-size:.95em}
+.pool-card dd b{color:var(--ink)}
+.pool-best{display:flex;align-items:center;gap:.72em;font-size:.9em;color:#b0cdbf;margin-top:.4em}
+.pool-best>span{white-space:nowrap}
+#panel[data-screen=details] .sourced-five{display:flex;align-items:center;flex-wrap:wrap;gap:.24em .66em}
+#panel .sourced-five .sample{flex-wrap:nowrap;margin:0}
+#panel .sourced-five .sample i{width:100%;line-height:1.32}
+#panel .sample .source-card{width:2.75em}
+#panel .sample .source-tag{font-size:.81em;line-height:1.27;margin-top:.17em}
+#panel .sample+.source-count{margin:0;font-size:.87em}
+#panel[data-screen=details]:has(.part2){font-size:clamp(11px,min(1.28cqw,2.17cqh),25px)}
+#panel .pool-card p,#panel .refund-line{color:#d7dbcd;font-size:.86em;line-height:1.45;margin:.48em 0 0}
+#panel .refund-line{font-size:.92em;background:#c3d4db0d;border-radius:.5em;padding:.62em .8em}
+.refund-line b{color:#eef0e6}
+.payout-hands{margin-top:.65em;font-size:.91em;color:#d9e5d8}
+.payout-hands summary{cursor:pointer;color:#e9d6b0}
+.payout-hands>div{display:grid;grid-template-columns:1fr 1fr;gap:.62em;padding-top:.62em}
+.payout-hands>div>div b{min-width:4.5em}
+@media(max-width:940px),(max-height:490px){
+  #panel[data-screen=details]{font-size:clamp(11px,1.44cqw,14px);padding:.72em 1em .85em}
+  .payout-body{gap:.94em}
+  .player-ledger td,.player-ledger th{padding:.32em .28em}
+  .pool-card{padding:.5em .7em}
+}
+.payout-pocket{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.35em .8em;font-size:.97em;margin:.8em .3em;color:#f4d9a6}
+.payout-pocket span{grid-column:1/-1;color:#d5e3db}
+.pool-list:has(.part2) .pool-card{padding:.42em .78em}
+.pool-list:has(.part2) .pool-card+.pool-card{margin-top:.38em}
+.pool-list:has(.part2) .pool-card dl{gap:.1em .45em}
+#panel .pool-list:has(.part2) .pool-card p{margin-top:.18em}
+@media(max-width:740px),(max-height:490px){
+  #panel[data-screen=details]{font-size:clamp(10.5px,1.5cqw,12px)}
+  #panel[data-screen=showdown] nav{margin:.2em 0 .45em}
+  #panel[data-screen=showdown] .legend{margin:.32em auto}
+  #panel[data-screen=showdown] .source-count{margin-top:.25em}
+  #panel[data-screen=showdown] .five header{margin-bottom:.46em}
+  #panel[data-screen=showdown] .ladder span{padding-block:.25em}
+  .payout-body{gap:.7em}
+  .pool-card header span{font-size:.95em}
+  .player-ledger .seat-bill{padding:.21em .28em}
+  .payout-total{gap:.36em}
+  .payout-total b{font-size:1.15em}
+}
+@media(max-width:549px){
+  #panel[data-screen=details]{width:96%;font-size:12px}
+  .payout-body{grid-template-columns:1fr}
+  .payout-hands>div{grid-template-columns:1fr}
+  .payout-total{gap:.34em}
+  .payout-total b{font-size:1.16em}
+  .player-ledger .seat-bill{padding:.26em .4em}
+}
+
+/* 全下后各池在公共牌上方并排。灰色暂放只有一人投出的部分。 */
+#potTotal,#chipFlight,#poolCaption,#poolControls{display:none}
+#stage.separated{--inner-y:37.1cqh}
+.coaching #stage.separated{--inner-y:34.9cqh}
+.separated #centerPot{--center-x:44.8cqw;left:var(--center-x);top:47.95%;font-size:min(1.28cqw,2.23cqh)}
+.separated #potValue{display:flex;gap:1.3cqw;align-items:center}
+.separated .pot-spot{position:relative;isolation:isolate;white-space:nowrap}
+.separated .potlabel{gap:.48em;padding:0 .54em;height:4.05cqh;min-width:9.3cqw;border-color:var(--ink);color:var(--ink);border-radius:.55em;background:linear-gradient(165deg,#16231e,#060d0b)}
+.separated .potlabel b{color:#fff5db;font-size:1.17em;border-left:1px solid #dfdaca50;padding-left:.4em}
+#stage.separated #centerPot .pile{font-size:min(1.27cqw,2.23cqh);left:50%;bottom:97%;z-index:-1}
+.separated .waiting-call .potlabel{border-style:dashed;color:#e5e5dd}
+.pot-info{display:contents}
+.separated .pot-info{display:flex;position:absolute;bottom:calc(100% + 4cqh);left:calc(50% - var(--center-x) + 40.1cqw);
+  transform:translateX(-50%);align-items:center;justify-content:center;gap:.65em;white-space:nowrap;font-weight:700;
+  font-size:min(1.15cqw,2cqh);color:#fff4d6;text-shadow:0 .12em .22em #000;padding:.16em .68em;border-radius:1em;background:#071d18ec}
+.separated #potTotal{display:block}
+.separated .pot-info :is(#roundCue,#potChange){position:static;transform:none;font-size:1em;letter-spacing:0;line-height:1.25;width:auto;white-space:nowrap}
+.separated .pot-info #roundCue:has(b){display:flex;gap:.48em}
+.separated #roundCue b{font-size:1em}
+.separated .pot-info :is(#roundCue,#potChange):empty{display:none}
+.separated #potValue[data-count="1"] .potlabel{min-width:11.8cqw}
+.separated:has(#potValue[data-count="1"]) #centerPot{--center-x:47.8cqw}
+.separated #potValue[data-count="3"]{gap:.72cqw;font-size:.94em}
+.separated #potValue[data-count="3"] .potlabel{min-width:9.17cqw;padding:0 .4em;gap:.28em}
+.separated #potValue:is([data-count="4"],[data-count="5"],[data-count="6"]){gap:.58cqw;width:30.7cqw}
+.separated #potValue:is([data-count="4"],[data-count="5"],[data-count="6"]) .pot-spot{flex:1;min-width:0}
+.separated #potValue:is([data-count="4"],[data-count="5"],[data-count="6"]) .potlabel{flex-direction:column;gap:0;min-width:0;width:100%;padding:.12em .06em;line-height:1;height:4.55cqh;font-size:.85em}
+.separated #potValue:is([data-count="4"],[data-count="5"],[data-count="6"]) .potlabel b{border:none;padding:0}
+#stage.separated #centerPot #potValue:is([data-count="4"],[data-count="5"],[data-count="6"]) .pile{font-size:min(.99cqw,1.87cqh)}
+.coaching .separated #centerPot{top:46.2%}
+.pot-spot.paying-now .potlabel{box-shadow:0 0 0 .1cqw var(--ink),0 .1cqw .9cqw #ffda8280;background:#102e26}
+.pot-spot.paying-now .pile{filter:drop-shadow(0 0 .35em #ffe4a181)}
+.pot-spot:is(.departed,.delivered) .pile{visibility:hidden}
+.pot-spot.delivered .potlabel{opacity:.6;box-shadow:none}
+.pot-spot.delivered:before{content:'✓';position:absolute;left:50%;bottom:100%;transform:translateX(-50%);color:var(--ink);font-weight:bold;line-height:1.2}
+#stage.end:not(.paying) .pot-spot.delivered:before{display:none}
+#stage.end:not(.paying) .pot-spot.delivered .potlabel{opacity:.94}
+#stage.end:not(.paying) .pot-info{bottom:112%}
+#stage.paying :is(.move,.floating-actions,#buttons,#feedback,#guide,#actionNote,#tableTalk,#roundCue,.head-right [data-do=history],.head-right [data-do=settings]){display:none}
+#stage.paying:not(.serving) :is(#chipFlight,#poolCaption,#poolControls){display:flex}
+#chipFlight{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+.chip-packet,.chip-credit{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.chip-packet{font-size:min(1.32cqw,2.36cqh);display:flex;filter:drop-shadow(0 .17em .09em #03060099)}
+.chip-packet[data-to="3"]{font-size:min(.98cqw,1.75cqh)}
+.chip-packet.banked{scale:.88;transform-origin:0 0;opacity:.86}
+#stage.paying .rank-tag{top:72%}
+.chip-packet .tower:first-child{translate:calc(var(--drift,0em) * -.45) calc(var(--drift,0em) * .18)}
+.chip-packet .tower:nth-child(2){translate:0 calc(var(--drift,0em) * -.22)}
+.chip-packet .tower:nth-child(3){translate:calc(var(--drift,0em) * .44) calc(var(--drift,0em) * .09)}
+.chip-credit{color:#10221c;background:var(--ink);border:1px solid #fffa;border-radius:1em;padding:.26em .74em;line-height:1.22;font-size:min(1.35cqw,2.35cqh);font-weight:750;box-shadow:0 .15em .5em #0007}
+.collecting{background:linear-gradient(150deg,#174d3b,#09261b);box-shadow:0 0 0 .13cqw var(--ink),0 0 1.26cqw var(--ink);border-color:var(--ink)}
+#poolCaption{position:absolute;z-index:9;flex-direction:column;justify-content:center;align-items:flex-start;bottom:3.25%;left:2.15%;max-width:31.5%;padding:.62em 1.06em;
+  background:linear-gradient(115deg,#07160ff7,#081a15e6);border-left:.22em solid var(--ink);border-radius:.28em .82em .82em .28em;
+  font-size:min(1.36cqw,2.48cqh);color:var(--ink);text-shadow:0 1px 2px #030503;box-shadow:0 .35em 1.1em #0004}
+#poolCaption span{font-size:.92em;font-weight:650}
+#poolCaption strong{font-weight:700;line-height:1.37;font-size:1.2em;color:#fff3d5}
+#poolControls{position:absolute;right:2%;bottom:3.25%;align-items:center;gap:.66em;z-index:13;font-size:1.36cqw}
+#poolControls button{padding:.54em .94em}
+#poolControls [aria-pressed=true]{border-color:#ffd58c;color:#ffd58c}
+
+/* 左组是原来的底牌，右组按发出顺序展示公共牌。暗牌仍保留点数和花色。 */
+.original-cards{--strip-gap:.84em;--card-gap:.26em;display:grid;grid-template-columns:2fr var(--board-width,5fr);align-items:end;gap:var(--strip-gap)}
+.original-cards[data-board="3"]{--board-width:3fr;--board-size:3}
+.original-cards[data-board="4"]{--board-width:4fr;--board-size:4}
+.original-pocket,.original-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card-gap)}
+.original-board{grid-template-columns:repeat(var(--board-size,5),minmax(0,1fr))}
+#panel .original-cards small{grid-column:1/-1;line-height:1.32;font-weight:600;color:#cfdef7;text-align:center}
+#panel .original-pocket small{color:#84e7d5}
+.original-card{display:flex;align-items:center;justify-content:center;gap:.045em;font:bold 1.31em/1 Georgia,serif;
+  border-radius:.22em;border:1px solid #e9e7d6;color:#201f1e;background:linear-gradient(125deg,#fffefa,#e8edf6);height:1.87em}
+.original-card span{font-family:Arial,"DejaVu Sans",sans-serif;font-size:.91em;line-height:.9}
+.original-card.red{color:#a71622}
+.original-card.picked{box-shadow:inset 0 -.13em #accdf7,0 .05em .28em #98c5ef31;transform:translateY(-.05em)}
+.original-pocket .picked{background:linear-gradient(120deg,#f7fffc,#c6f8e9);border-color:#a2f1e0;box-shadow:inset 0 -.13em #46c9ac,0 .05em .28em #53d8c638}
+.original-card.unused{background:#1d302e;color:#a1aeac;border:1px dashed #526562;transform:translateY(.09em)}
+.original-card.unused.red{color:#de9393}
+#panel .five>.original-cards{padding:.4em .55em .7em;background:#04100e70;border-radius:.56em;margin-bottom:.78em}
+#panel .five.dealt .original-card{flex-direction:column;height:2.65em;gap:.16em;font-size:1.52em}
+#panel .five.dealt .original-cards{margin-top:1em;padding-block:.65em 1em}
+#panel .five.dealt .legend{text-align:center}
+#panel[data-screen=showdown] .five:has(.original-cards) header{margin-bottom:.42em}
+#panel[data-screen=showdown] .five:has(.original-cards) .pip{font-size:1.62em}
+#panel .payout-hands>div>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.55em .7em;border:1px solid #ffffff20;border-radius:.6em;padding:.65em .8em;background:#03140e73}
+#panel .payout-hands .original-cards,#panel .payout-hands .sourced-five{grid-column:1/-1;grid-row:2}
+#panel .payout-hands .sourced-five{grid-row:3;justify-content:space-between;border-top:1px solid #ffffff26;padding-top:.55em}
+#panel .payout-hands>div>div>span{grid-row:1;grid-column:2}
+#panel .payout-pocket .original-card span{grid-column:auto;color:inherit}
+#panel .payout-pocket .original-card{font-size:1.15em}
+@media(max-width:850px),(max-height:480px){
+  #panel[data-screen=showdown] .five:has(.original-cards) .pip{font-size:1.43em}
+  #panel .five>.original-cards{font-size:.91em;--strip-gap:.62em;--card-gap:.17em;margin-bottom:.5em;padding:.19em .35em .5em}
+}
+
+/* 每池先圈出参赛席位，再在公共牌的位置展开各自的最佳五张。 */
+#stage:is([data-pot-phase=focus],[data-pot-phase=compare]) :is(.plate,.wallet):not([data-contender]){
+  filter:saturate(.45) brightness(.64)}
+#stage[data-pot-phase=focus] .seat:not(:has([data-contender])) .revealed,
+#stage[data-pot-phase=focus]:not(:has(.wallet[data-contender])) :is(#heroCards,.rank-tag){filter:brightness(.55) saturate(.5)}
+#stage [data-contender]{background:linear-gradient(160deg,#174c3a,#072219);color:#fff;
+  border-color:var(--ink);box-shadow:0 0 0 .13cqw var(--ink),0 0 1.35cqw var(--ink)}
+#stage [data-contender]::after{content:attr(data-contender);position:absolute;left:50%;bottom:calc(100% + .85cqh);
+  transform:translateX(-50%);white-space:nowrap;padding:.26em .8em;line-height:1.21;font-size:min(1.22cqw,2.16cqh);
+  background:var(--ink);color:#12231a;border:1px solid #fff9;border-radius:1.15em;font-weight:750;box-shadow:0 .1em .46em #0009}
+#stage .wallet[data-contender]::after{left:calc(100% + 1.05cqw);top:50%;bottom:auto;transform:translateY(-50%)}
+#stage[data-pot-phase=compare] :is(#board,.rank-tag,.hole){visibility:hidden}
+#stage[data-pot-phase=compare] :is(#heroCards,.wrist,.fingers){filter:brightness(.58)}
+#stage[data-pot-phase=compare] .banked{visibility:hidden}
+#stage[data-pot-phase=focus] #poolCaption strong{font-size:1.05em}
+#poolDuel{position:absolute;z-index:13;left:50%;top:51.45%;transform:translateX(-50%);
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  background:linear-gradient(118deg,#102d26,#081b17 62%,#0a211b);border:1px solid var(--ink);border-radius:1cqw;
+  box-shadow:0 .5cqw 2.4cqw #000b,inset 0 0 .56cqw #fff1;line-height:1.2;font-size:min(1.24cqw,2.2cqh)}
+#poolDuel>header,#poolDuel article header,#poolDuel footer{display:flex;align-items:center;gap:.5em}
+#poolDuel>header{justify-content:space-between;font-size:1.1em;color:var(--ink);padding:0 .25em}
+#poolDuel>header em{font-size:.83em;font-style:normal;color:#d7e7df}
+#poolDuel>header span{font-size:.87em;color:#ffdf9d}
+#poolDuel>header span:not(:empty)::before{content:'';display:inline-block;width:.53em;height:.75em;border:.11em solid #ffd062;
+  margin-right:.42em;vertical-align:-.08em;border-radius:.14em;box-shadow:0 0 .3em #ffd06266}
+/* 每位玩家一行。相同公共牌上下对齐，方便看出各人用了哪几张。 */
+#poolDuel{--cols:10.35cqw 24.25cqw 1.86cqw minmax(0,1fr);--tally:6.9cqw;
+  --face-h:3.94cqh;--face-font:min(1.61cqw,2.86cqh);--tag-h:1.96cqh;
+  padding:.7cqh .72cqw .75cqh;gap:.46cqh;width:65cqw;height:34cqh}
+#poolDuel :is(.duel-labels,article){display:grid;grid-template-columns:var(--cols);align-items:center;
+  border:1px solid transparent;padding-inline:.45cqw}
+#poolDuel .duel-labels{font-size:min(1.06cqw,1.91cqh);line-height:1.25;color:#cbded8;text-align:center}
+#poolDuel .duel-labels>b{text-align:left}
+#poolDuel .duel-labels>div:first-of-type{display:grid;grid-template-columns:2fr var(--board-width,5fr);gap:.82cqw}
+#poolDuel:has([data-board="3"]){--board-width:3fr}
+#poolDuel:has([data-board="4"]){--board-width:4fr}
+#poolDuel .duel-labels>div:first-of-type b:first-child{color:#81e9d5}
+#poolDuel .duel-labels>div:first-of-type b:last-child{color:#cfe2ff}
+#poolDuel .duel-labels>div:last-child,#poolDuel .sourced-five{display:grid;grid-template-columns:minmax(0,1fr) var(--tally);gap:.28cqw;align-items:center}
+#poolDuel .duel-labels>div:last-child b:first-child{color:#ffdf9d}
+.duel-grid{display:grid;grid-auto-rows:1fr;gap:.48cqh;flex:1;min-height:0;max-height:22.8cqh}
+#poolDuel article{border-color:#dcd2ac3d;border-radius:.55cqw;background:#02100f91;min-height:0}
+#poolDuel article.leading{background:linear-gradient(120deg,#224234,#163d31);border-color:var(--ink);box-shadow:inset 0 0 .8em #fff1}
+#poolDuel article header{flex-wrap:wrap;white-space:nowrap;gap:.06em .32em;line-height:1.25;font-size:.99em}
+#poolDuel article header span{flex-basis:100%;font-size:.95em;font-weight:600;color:#e8e9d9}
+#poolDuel article header span.long{font-size:.88em}
+#poolDuel article header b{font-size:.84em;padding:.1em .34em;border-radius:.38em;color:#10251d;background:var(--ink)}
+#poolDuel article.leading header strong{color:var(--ink)}
+#poolDuel .pick-arrow{font:700 1.4cqw/1 system-ui;text-align:center;color:#cfdbcc}
+#poolDuel .original-cards{--strip-gap:.82cqw;--card-gap:.25cqw;padding-block:.37cqh}
+#poolDuel .original-cards small{display:none}
+#poolDuel .original-card{height:var(--face-h);font-size:var(--face-font)}
+#poolDuel .duel-cards{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:.34cqw}
+#poolDuel .source-tag{font-size:min(.98cqw,1.77cqh);line-height:var(--tag-h);margin-top:.36cqh}
+#poolDuel .source-count{margin-top:0;font-size:min(1.03cqw,1.83cqh);line-height:1.25}
+#poolDuel .card{flex-direction:row;border-radius:.31cqw;font-size:var(--face-font);height:var(--face-h);width:100%;gap:.07em}
+#poolDuel .card span{font-size:.91em}
+#poolDuel .made{outline:.15cqw solid #ffcb4f;box-shadow:0 0 .5cqw #ffbb35;background:linear-gradient(135deg,#fffef5,#ffe6a6)}
+#poolDuel:is([data-count="1"],[data-count="2"]){--face-h:7.26cqh;--face-font:min(1.8cqw,3.25cqh);--tag-h:2.1cqh}
+#poolDuel:is([data-count="1"],[data-count="2"]) :is(.original-card,.card){flex-direction:column;gap:.12em}
+#poolDuel[data-count="1"] .duel-grid{max-height:15cqh}
+#poolDuel:is([data-count="4"],[data-count="5"],[data-count="6"]){--face-font:min(1.46cqw,2.51cqh);--face-h:3.15cqh;--tag-h:1.8cqh;
+  height:37.9cqh;gap:.23cqh;padding-block:.4cqh}
+#poolDuel:is([data-count="4"],[data-count="5"],[data-count="6"]) .duel-grid{max-height:none;gap:.28cqh}
+#poolDuel:is([data-count="4"],[data-count="5"],[data-count="6"]) article header{font-size:.87em;line-height:1.2;row-gap:0}
+#poolDuel:is([data-count="4"],[data-count="5"],[data-count="6"]) .source-tag{margin-top:.22cqh;font-size:min(.91cqw,1.6cqh)}
+#poolDuel[data-count="5"]{--face-h:2.8cqh}
+#poolDuel[data-count="6"]{--face-h:2.25cqh;--tag-h:1.49cqh;--face-font:min(1.26cqw,2.2cqh);font-size:1.96cqh}
+#poolDuel[data-count="6"] article{border:0}
+#poolDuel[data-count="6"] .leading{box-shadow:inset 0 0 0 1px var(--ink)}
+#poolDuel[data-count="6"] article header{font-size:.88em}
+#poolDuel[data-count="6"] .source-tag{font-size:1.43cqh}
+#poolDuel[data-count="6"] .source-count{font-size:min(1.03cqw,1.63cqh)}
+#stage[data-pot-phase=compare]:has(#poolDuel:is([data-count="4"],[data-count="5"],[data-count="6"])) #poolCaption{bottom:1.12%;padding-block:.42em;font-size:min(1.3cqw,2.2cqh)}
+#poolDuel footer{justify-content:center;gap:.88em;color:#e0e8e0;font-size:.96em;text-align:center;line-height:1.24;flex-shrink:0}
+#poolDuel footer b{font-size:1.2em;color:var(--ink);white-space:nowrap}
+.motion #stage[data-pot-phase=focus] [data-contender]::after{animation:qualify .24s ease-out both}
+.motion #poolDuel article{animation:show-five .28s ease-out both}
+.motion #poolDuel article:nth-child(2n){animation-delay:.07s}
+.motion #poolDuel article:nth-child(3n){animation-delay:.14s}
+.motion #poolDuel footer{animation:show-five .23s .31s ease-out both}
+@keyframes qualify{from{opacity:.1;translate:0 .64cqh}}
+@keyframes show-five{from{opacity:0;translate:0 .8cqh}}
+
+/* 摊牌窗口与桌面采用相同的阅读方向，每人一行，从原牌移向右侧五格。 */
+#panel .pick-control{margin-left:auto;margin-right:1em;min-width:6.4em;padding:.34em .78em;
+  font-size:.86em;font-weight:600;color:#b3efdf;background:#14342e;border-color:#79b4a6}
+#panel .pick-control:hover{background:#21564b}
+#panel .pick-rows{flex-direction:column}
+#panel .pick-rows .five{display:grid;align-items:center;width:100%;grid-template-columns:12% 43% 5% 40%;
+  padding:.62em .78em}
+#panel .pick-rows .five header{flex-direction:column;align-items:start;gap:.26em;margin:0}
+#panel .pick-rows .five header b{font-size:1.04em}
+#panel .pick-rows .five header span{margin:0}
+#panel .pick-rows .original-cards{font-size:1em;margin:0;--card-gap:.2em;--strip-gap:.68em;padding:.26em .32em .62em}
+#panel .pick-rows .original-card{flex-direction:column;font-size:1.29em;height:2.58em;gap:.14em}
+#panel .pick-rows .pick-arrow{font:700 1.42em/1 system-ui;text-align:center;color:#edd397}
+#panel .pick-rows .best{gap:.34em}
+#panel .pick-rows .best .pip{font-size:1.48em;height:2.43em}
+#panel .pick-rows .source-tag{margin-top:.36em}
+#panel .pick-rows .source-count{margin-top:.3em}
+@media(max-width:850px),(max-height:480px){
+  #panel .pick-rows .five{padding:.39em .55em}
+  #panel .pick-rows .original-card{font-size:1.21em}
+  #panel .pick-rows .best .pip{font-size:1.36em}
+}
+
+/* 先给原牌和终点都留好位置。飞行时只有牌面离开原位，来源标签等落牌才出现。 */
+.pick-instruction{display:none}
+[data-pick] .pick-slot{position:relative}
+[data-pick] .pick-slot:not(.filled)::before{content:attr(data-place);position:absolute;inset:0;
+  display:grid;place-items:center;color:#94aba3;background:#04171285;line-height:1;font-size:.92em;
+  border:1px dashed #78908d80;border-radius:.26em}
+[data-pick] .pick-slot.moving::before{color:#baffed;border-color:#8af4d9;background:#125043}
+[data-pick] .pick-slot:not(.moving,.filled)>*,[data-pick] .pick-slot:not(.filled)+.source-tag,
+[data-pick=deal] .source-count,[data-pick=move] .source-count{visibility:hidden}
+[data-pick=move] .source-count{position:relative}
+[data-pick=move] .source-count::after{content:attr(data-moving);visibility:visible;position:absolute;inset:0;
+  display:grid;place-items:center;color:#a6f6e3;font-weight:700;white-space:nowrap}
+[data-pick] .source-card:has(.pick-slot:not(.filled)){pointer-events:none}
+#poolDuel[data-pick] .pick-slot .card,#panel[data-pick] .pick-slot .pip{
+  transform-origin:center;outline:none;background:linear-gradient(145deg,#fffefa,#f5eedc);
+  box-shadow:0 .1em .15em #0006}
+#poolDuel[data-pick] .pick-slot.moving .card,#panel[data-pick] .pick-slot.moving .pip{
+  position:relative;z-index:3;outline:.09em solid #85ffe0;box-shadow:0 .22em .42em #000c,0 0 .58em #52f8d6aa}
+[data-pick=deal] .original-cards .original-card{background:linear-gradient(125deg,#fffef9,#ebece8);
+  border:1px solid #f2eedf;box-shadow:none;transform:none;color:#201f1e}
+[data-pick=deal] .original-cards .original-card.red{color:#a71622}
+[data-pick=select] .original-card.unused{background:color-mix(in srgb,#1d302e calc(var(--select)*100%),#fffefa);
+  color:color-mix(in srgb,#a1aeac calc(var(--select)*100%),#201f1e)}
+[data-pick=select] .original-card.unused.red{color:color-mix(in srgb,#de9393 calc(var(--select)*100%),#a71622)}
+[data-pick=select] .original-card.picked{transform:translateY(calc(-.05em - .12em * var(--select)));
+  box-shadow:0 0 .45em #8cf8dbad,inset 0 -.12em #76dbcf}
+#layout:not(.motion) [data-pick] .original-card{transform:none}
+[data-pick] .original-card.lifting{opacity:.4;outline:.1em solid #8af4d9;outline-offset:.03em}
+[data-pick] .original-card.traced{opacity:.61}
+
+/* 五张都排好再显示胜负、金框和牌力说明，不提前给出答案。 */
+#poolDuel[data-pick] article.leading{background:#02100f91;border-color:transparent;box-shadow:none}
+#panel[data-pick] .five.awarded{background:#06140fc4;border-color:#f2e2bb43;box-shadow:none}
+#poolDuel[data-pick] article.leading header strong{color:inherit}
+#poolDuel[data-pick] article header :is(b,span),#poolDuel[data-pick=deal] .duel-labels>div:last-child b:last-child,
+#poolDuel[data-pick]>header span,#panel[data-pick] .five header :is(em,span),
+#panel[data-pick] .ladder,#panel[data-pick] .verdict>:not(.pick-instruction),
+#poolDuel[data-pick] footer>:not(.pick-instruction){visibility:hidden}
+#poolDuel[data-pick=move] .duel-labels>div:last-child b:last-child{position:relative;visibility:hidden}
+#poolDuel[data-pick=move] .duel-labels>div:last-child b:last-child::after{content:'正在移入';position:absolute;inset:0;visibility:visible}
+#stage:has(#poolControls [aria-pressed=true]) #poolDuel :is(article,footer){animation-play-state:paused}
+#poolDuel[data-pick] footer,#panel[data-pick] .verdict{position:relative}
+#poolDuel[data-pick] footer .pick-instruction,#panel[data-pick] .verdict .pick-instruction{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffdf9f;font-weight:650}
+#panel[data-pick] .verdict .pick-instruction{flex-direction:column;gap:.25em;color:#c0ede3}
+#panel[data-pick] .verdict .pick-instruction::before{font-size:1.65em;color:#ffe1a9}
+#panel[data-pick=deal] .pick-instruction::before{content:'看原牌'}
+#panel[data-pick=select] .pick-instruction::before{content:'选出最佳五张'}
+#panel[data-pick=move] .pick-instruction::before{content:'逐张移到右边'}
+
+/* 本人行动时给一个能直接用于当前牌局的判断，点开再看推导。 */
+#stage:has(.learn-tip) .floating-actions{top:69.35%}
+#stage #feedback:has(.learn-tip){width:31%;max-width:31%;padding:.5em .72em;bottom:2.7%;line-height:1.38;background:linear-gradient(105deg,#061511f7,#071915e6);border-color:#9fd4aa}
+#feedback .learn-tip{width:100%;padding:.2em .34em .22em;gap:.5em;margin-bottom:.35em;display:flex;font-size:1em;color:#c0fae4;background:#164e40;border-color:#79c9a782;line-height:1.5;border-radius:.45em}
+.learn-tip span{flex:1;text-align:left;white-space:nowrap;font-size:.94em;overflow:hidden;text-overflow:ellipsis}
+.learn-tip b{font-size:.96em;color:#ffdf9f;padding-right:.5em;border-right:1px solid #8ccab455}
+.learn-tip svg{width:.94em;height:.94em}
+#feedback .learn-tip:hover{background:#206750}
+.coach-tabs,.size-options{display:grid;grid-template-columns:1fr 1fr;gap:.3em;padding:.24em;border-radius:.68em;background:#041410;border:1px solid #9ed6b928;margin:0 0 1em}
+.coach-tabs button,.size-options button{font-size:.95em;padding:.4em .2em;background:transparent;border:1px solid transparent;color:#bfd4ca}
+.coach-tabs button[aria-pressed=true],.size-options button[aria-pressed=true]{background:#1e5948;color:#ffedc4;border-color:#a8db9959;font-weight:650}
+.live-study{font-size:1em;line-height:1.55}
+:is(#panel,#dock) .live-study .lesson-intro{padding:.9em 1em;border-radius:.78em;border:1px solid #78c7a64f;background:linear-gradient(135deg,#194f40,#0f2c26)}
+.lesson-intro>div{display:flex;align-items:center;justify-content:space-between;gap:.4em}
+:is(#panel,#dock) .lesson-intro .sample{margin:0}
+:is(#panel,#dock) .lesson-intro small{color:#bef2d9;font-weight:650;font-size:.93em}
+:is(#panel,#dock) .lesson-intro h3{margin:.15em 0 .35em;color:#f4dbac;flex-wrap:wrap;white-space:nowrap}
+.lesson-intro h3 strong{font-size:1.55em}
+.lesson-intro h3 .all-target{font-size:1.22em}
+.hypothesis{background:#ffffff07;border:1px solid #c6ffe421;border-radius:.62em;display:flex;align-items:center;gap:.78em;padding:.75em;margin:.65em 0}
+.hypothesis .sample{flex-shrink:0}
+.hypothesis b{color:#ffdd9a}
+:is(#panel,#dock) .rivals .hypothesis p{margin:0;font-size:.94em}
+:is(#panel,#dock) .live-study p{font-size:1em;margin:.35em 0;line-height:1.53;color:#f2efe2}
+:is(#panel,#dock) .live-study section{padding:.78em 0}
+:is(#panel,#dock) .live-study .lesson-spot{border-top:0}
+:is(#panel,#dock) .live-study section h3{font-size:1.1em;color:#b6f2dc;margin:0 0 .35em}
+:is(#panel,#dock) .live-study small{display:block;font-size:.9em;line-height:1.55}
+.size-options{grid-template-columns:repeat(auto-fit,minmax(29%,1fr));margin:.72em 0 .54em}
+.size-options button{flex-direction:column;gap:0;font-size:.95em}
+.size-options b{font-size:1.25em}
+.size-result{padding:.14em .1em .14em .74em;border-left:.2em solid #deb971}
+.size-result>b{color:#ffdd9a;font-weight:670}
+:is(#panel,#dock) .live-study .size-result p{font-size:.95em}
+.fill-study{width:100%;padding:.54em .2em;margin:.7em 0 .32em}
+.live-study details{margin-top:.75em;font-size:.95em;background:#031b16;padding:.56em .78em;border:1px solid #82bba538;border-radius:.58em}
+.live-study summary{cursor:pointer;color:#a9efd6;font-weight:630}
+.price-formula{padding:.65em .4em;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;background:#ffffff09;border-radius:.55em;font-size:.95em}
+.price-formula i{color:#8fb4a6;font-style:normal}
+.price-formula strong{font-size:1.22em}
+.share-track{position:relative;margin:1em 0 .6em;line-height:1}
+.share-track::before{content:"";position:absolute;top:-.52em;left:var(--break-even);border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #ffdfa4;transform:translateX(-50%);pointer-events:none}
+.share-test{margin:0;width:100%;accent-color:#8ddaba}
+.ev-lab output{display:block;color:#ffdfa4;margin-bottom:.42em}
+.motion .live-study .size-result.changed{animation:study-in .25s ease-out}
+@keyframes study-in{from{opacity:.42;transform:translateY(.2em)}to{opacity:1;transform:none}}
+/* 左右两栏和刻度用相同颜色对应平均份额与当下跟注价格。 */
+:is(#panel,#dock) section.equity-box{margin:0 0 .9em;padding:.83em .9em .75em;border-radius:.8em;border:1px solid #6ed9b758;background:linear-gradient(150deg,#133f35,#0a2621 84%);font-variant-numeric:tabular-nums;line-height:1.42}
+.equity-box>header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;color:#b5d2c9;gap:.25em;font-size:.91em}
+.odds-pair{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:.86em 0 .72em;color:#7bf0c9}
+.odds-pair>div+div{border-left:1px solid #fbe0a33d;color:#ffdc93}
+.odds-pair b{display:block;font-size:1.85em;letter-spacing:-.035em;line-height:1.22}
+.odds-meter{height:.5em;border-radius:8px;background:#0006;position:relative;margin:.8em .28em}
+.odds-meter i{display:block;background:#64dab5;height:100%;border-radius:inherit}
+.odds-meter b{position:absolute;top:-.26em;bottom:-.26em;border-left:.2em solid #ffdb8d;transform:translateX(-50%);box-shadow:0 0 .25em #000a}
+.odds-gap{font-weight:650;text-align:center;color:#fff1c7}
+.odds-sub{color:#b6d6ca;font-size:.9em;margin:.34em 0 .62em;text-align:center}
+:is(#panel,#dock) .equity-box p{margin:.45em 0;color:#f0f4ea;line-height:1.52;font-size:.96em}
+:is(#panel,#dock) .equity-box .price-formula{padding:.48em .15em;font-size:.95em}
+:is(#panel,#dock) .equity-box .price-formula strong{color:#ffdc93}
+:is(#panel,#dock) details.odds-explain{padding:.65em 0 0;border:0;border-radius:0;border-top:1px solid #abcabd40;margin-top:.62em;background:none;font-size:1em}
+.odds-explain summary{cursor:pointer;font-weight:650;color:#a9efd6}
+.odds-record{display:grid;grid-template-columns:repeat(3,1fr);background:#041c17;border-radius:.5em;text-align:center;padding:.6em 0;margin:.56em 0;color:#d3e6db}
+.odds-record>div+div{border-left:1px solid #cce5db29}
+.odds-record b{display:block;color:#fff4da;font-size:1.2em}
+.odds-math{background:#ffffff0e;padding:.46em .6em;margin:.4em 0;font-size:.96em;color:#ffdfa4;border-radius:.45em}
+:is(#panel,#dock) .odds-explain>small{display:block;margin-top:.58em;font-size:.9em}
